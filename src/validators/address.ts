@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partialUpdate } from "./partial-update";
 
 export const addressSchema = z.object({
   label: z.string().max(50).optional(),
@@ -18,8 +19,8 @@ export const addressSchema = z.object({
   isDefault: z.boolean().default(false),
 });
 
-export const updateAddressSchema = addressSchema.partial().extend({
-  id: z.string().cuid(),
+export const updateAddressSchema = partialUpdate(addressSchema).extend({
+  id: z.cuid(),
 });
 
 export type AddressInput = z.infer<typeof addressSchema>;

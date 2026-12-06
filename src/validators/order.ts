@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 export const createOrderSchema = z.object({
-  shippingAddressId: z.string().cuid("Invalid shipping address"),
-  billingAddressId: z.string().cuid("Invalid billing address").optional(),
+  shippingAddressId: z.cuid("Invalid shipping address"),
+  billingAddressId: z.cuid("Invalid billing address").optional(),
   notes: z.string().max(500).optional(),
 });
 
 export const updateOrderStatusSchema = z.object({
-  orderId: z.string().cuid(),
+  orderId: z.cuid(),
   status: z.enum([
     "PENDING",
     "PROCESSING",
