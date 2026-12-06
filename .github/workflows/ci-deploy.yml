@@ -88,7 +88,8 @@ jobs:
   # AUDIT_REPORT_v3 §6 PR 3.
   e2e:
     needs: unit-tests
-    runs-on: ubuntu-latest
+    # Playwright unterstuetzt ubuntu-latest (26.04) noch nicht: "does not support chromium on ubuntu26.04"
+    runs-on: ubuntu-24.04
     # 30 min weil playwright install bei kalten Runners 1-2 min Browser-
     # Download macht, dazu kommt npm ci (30s), build (90s), tests (5-7 min)
     # plus Postgres+Redis-Boot. Bei 20 min wurde der Job einmal gerade in
