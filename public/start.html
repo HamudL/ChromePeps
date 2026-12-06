@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chromepeps – Forschungspeptide, jede Charge geprüft</title>
+<meta name="description" content="Lyophilisierte Forschungspeptide mit Chargennummer, Prüflabor und Prüfdatum auf jedem Etikett. Nur für Forschungszwecke.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="schriften/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schriften/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/stil.css?v=6">
+</head>
+<body>
+<a class="sprung" href="#inhalt" data-sprung>zum inhalt springen</a>
+
+<header class="kopf">
+  <a class="kopf-marke" href="#start" aria-label="chromepeps, zur startseite" data-zeichen="cp"></a>
+  <nav class="kopf-nav" aria-label="Hauptnavigation">
+    <a href="#katalog">katalog</a>
+    <a href="#charge">chargen-pass</a>
+    <a href="#versand">versand</a>
+  </nav>
+  <button class="kopf-korb" type="button" aria-controls="korb" aria-expanded="false" data-korb-auf>
+    warenkorb <span class="korb-zahl" data-korb-zahl>0</span>
+  </button>
+</header>
+
+<main id="inhalt" tabindex="-1">
+
+  <!-- ============================================================ START -->
+  <div class="seite" data-seite="start">
+
+    <section class="hero" data-hero aria-labelledby="hero-titel">
+      <canvas aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <h1 id="hero-titel" class="d">forschungspeptide.<br>jede charge geprüft.</h1>
+        <p>Lyophilisierte Peptide für die In-vitro-Forschung. Chargennummer, Prüflabor und Prüfdatum stehen auf jedem Etikett.</p>
+        <p class="hero-aktionen">
+          <a class="knopf" href="#katalog">katalog ansehen</a>
+          <a class="knopf knopf--linie" href="#charge">charge prüfen</a>
+        </p>
+      </div>
+      <p class="hero-ruo">nur für forschungszwecke</p>
+    </section>
+
+    <section class="block reihe" aria-labelledby="reihe-titel">
+      <div class="raster">
+        <h2 id="reihe-titel" class="d d--2">das etikett ist das datenblatt.</h2>
+        <p class="reihe-text">Vorne Wirkstoff und Menge. Links Reinheit, Charge, Prüflabor, Prüfdatum und Lagerung. Rechts der QR-Code, der direkt zum Chargen-Pass führt.</p>
+      </div>
+      <img class="reihe-bild" src="bilder/reihe.webp" width="2800" height="1167" alt="Fünf Vials mit Silberetikett auf einem dunklen Steinblock: Tirzepatide, BPC-157, GLP-3 RT, GHK-Cu und NAD+.">
+      <figure class="etikett-flach raster">
+        <div class="etikett-folie">
+          <img src="bilder/etikett-glp-3-rt.webp" width="1760" height="880" alt="Abgewickeltes Etikett von GLP-3 RT 10 mg: links das Analysefeld, in der Mitte Zeichen, Name und Menge, rechts QR-Code zum Chargen-Pass." loading="lazy">
+        </div>
+        <figcaption class="etikett-zonen">
+          <p><b>analyse</b>Reinheit nach HPLC, Chargennummer, Prüflabor, Prüfdatum und Lagerung.</p>
+          <p><b>wirkstoff</b>Name und Menge pro Vial. Immer Lyophilisat, immer gleiche Anordnung.</p>
+          <p><b>chargen-pass</b>Der QR-Code öffnet die Daten genau dieser Charge.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="block katalog-start" aria-labelledby="katalog-titel">
+      <div class="raster kopfzeile">
+        <h2 id="katalog-titel" class="d d--2">katalog</h2>
+        <p>Zwölf Peptide als Lyophilisat. Preise inkl. MwSt., zzgl. Versand.</p>
+        <a class="textlink" href="#katalog">als liste mit allen analysedaten</a>
+      </div>
+      <ul class="kacheln raster" data-kacheln="alle"></ul>
+    </section>
+
+    <section class="block papier" id="chargen-pass" aria-labelledby="pass-titel">
+      <div class="raster pass">
+        <figure class="pass-bild">
+          <img src="bilder/beutel.webp" width="1600" height="1920" alt="Vial GLP-3 RT im Vakuumbeutel auf weißem Laborpapier. Daneben der Chargenstempel CS-re10-0322, geprüft am 22.03.2025 bei Janoshik, und der Stempel nur für Forschungszwecke." loading="lazy">
+        </figure>
+        <div class="pass-text" data-chargen-pass="start"></div>
+      </div>
+    </section>
+
+    <section class="versand" id="versand" aria-labelledby="versand-titel">
+      <div class="auspacken" data-auspacken>
+        <div class="auspacken-buehne">
+          <canvas class="auspacken-film" role="img" aria-label="Eine schwarze Box mit blind geprägtem chromepeps-Zeichen öffnet sich. Darin liegen drei Vials, jedes im eigenen Vakuumbeutel in schwarzem Schaumstoff. Zum Schluss der Chargenstempel CS-re10-0322 auf dem Beutel von GLP-3 RT."></canvas>
+          <picture class="auspacken-standbild">
+            <source media="(max-aspect-ratio: 3/4)" srcset="bilder/karton/hoch/036.webp" width="1200" height="1800">
+            <source media="(max-aspect-ratio: 5/4)" srcset="bilder/karton/mittel/036.webp" width="1800" height="1800">
+            <img src="bilder/karton/quer/036.webp" width="2560" height="1440" alt="Schwarze Box mit blind geprägtem chromepeps-Zeichen, Deckel abgehoben. Darin drei Vials, jedes im eigenen Vakuumbeutel mit Chargenstempel, in schwarzem Schaumstoff." loading="lazy">
+          </picture>
+          <div class="raster auspacken-text">
+            <h2 id="versand-titel" class="d auspacken-titel">
+              <span class="titel-zeile" data-schritt="0">außen neutral.</span>
+              <span class="titel-zeile" data-schritt="1">innen chromepeps.</span>
+              <span class="titel-zeile" data-schritt="2">jede charge geprüft.</span>
+            </h2>
+            <div class="auspacken-absaetze">
+              <p data-schritt="0">Der Versandkarton zeigt nicht, was drin ist. Darin liegt eine schwarze Box mit blind geprägtem Zeichen.</p>
+              <p data-schritt="1">Jedes Vial steckt im eigenen Vakuumbeutel und liegt fest im Schaumstoff.</p>
+              <p data-schritt="2">Auf jedem Beutel steht die Charge. Mit der Nummer öffnen Sie im <a class="textlink" href="#chargen-pass">chargen-pass</a> den Prüfbericht.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="raster versand-daten">
+        <div class="panel" role="table" aria-label="Versand und Zahlung">
+          <div class="panel-kopf" role="row"><span role="columnheader">versand</span><span role="columnheader" class="vh">wert</span></div>
+          <div class="zeile" role="row"><span role="cell">deutschland</span><b role="cell">5,99 €, ab 200 € frei</b></div>
+          <div class="zeile" role="row"><span role="cell">lieferzeit deutschland</span><b role="cell">2–4 werktage</b></div>
+          <div class="zeile" role="row"><span role="cell">lieferzeit eu</span><b role="cell">3–7 werktage</b></div>
+          <div class="zeile" role="row"><span role="cell">zahlung</span><b role="cell">karte oder vorkasse</b></div>
+          <div class="zeile" role="row"><span role="cell">nach erhalt lagern</span><b role="cell">&minus;20&#8201;°C, dunkel</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block forschung" aria-labelledby="ruo-titel">
+      <img class="forschung-bild" src="bilder/einzel.webp" width="2400" height="1600" alt="Ein einzelnes Vial GLP-3 RT 10 mg auf einem Steinblock im Streiflicht." loading="lazy">
+      <div class="raster forschung-text">
+        <h2 id="ruo-titel" class="d d--2">nur für die forschung.</h2>
+        <p>Alle Produkte sind Forschungsmaterial für In-vitro-Versuche. Sie sind keine Arzneimittel und keine Nahrungsergänzungsmittel und nicht zur Anwendung am Menschen oder Tier bestimmt.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ KATALOG -->
+  <div class="seite" data-seite="katalog" hidden>
+    <section class="block seitenkopf" aria-labelledby="kat-titel">
+      <div class="raster">
+        <h1 id="kat-titel" class="d d--1">katalog</h1>
+        <p class="seitenkopf-text">Alle Peptide mit Reinheitsvorgabe, Charge und Prüfdatum. Klicken Sie auf eine Zeile für Details.</p>
+      </div>
+      <div class="raster werkzeug">
+        <div class="filter" role="group" aria-label="Nach Forschungsgebiet filtern" data-filter></div>
+        <div class="ansicht" role="group" aria-label="Ansicht">
+          <button type="button" data-ansicht="liste" aria-pressed="true">liste</button>
+          <button type="button" data-ansicht="raster" aria-pressed="false">raster</button>
+        </div>
+      </div>
+      <div class="raster" data-katalog-inhalt></div>
+    </section>
+  </div>
+
+  <!-- ============================================================ PRODUKT -->
+  <div class="seite" data-seite="produkt" hidden>
+    <article class="produkt raster" data-produkt></article>
+    <section class="block weitere" aria-labelledby="weitere-titel">
+      <div class="raster kopfzeile"><h2 id="weitere-titel" class="d d--3">weitere peptide</h2></div>
+      <ul class="kacheln raster" data-kacheln="weitere"></ul>
+    </section>
+  </div>
+
+  <!-- ============================================================ CHARGEN-PASS -->
+  <div class="seite" data-seite="charge" hidden>
+    <section class="block papier papier--seite" aria-label="Chargen-Pass">
+      <div class="raster pass">
+        <figure class="pass-bild">
+          <img src="bilder/beutel.webp" width="1600" height="1920" alt="Vial im Vakuumbeutel mit Chargenstempel auf Laborpapier." loading="lazy">
+        </figure>
+        <div class="pass-text" data-chargen-pass="seite"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="fuss">
+  <div class="fuss-zeichen" data-zeichen="block-buendig" aria-hidden="true"></div>
+  <div class="raster fuss-raster">
+    <nav aria-label="Shop">
+      <a href="#katalog">katalog</a>
+      <a href="#charge">chargen-pass</a>
+      <a href="#versand">versand und zahlung</a>
+    </nav>
+    <p class="fuss-recht"><a href="/impressum">impressum</a> <a href="/datenschutz">datenschutz</a> <a href="/agb">agb</a> <a href="/widerruf">widerruf</a></p>
+    <p class="fuss-ruo">Nur für Forschungszwecke. Nicht zur Anwendung am Menschen oder Tier.</p>
+    <p class="fuss-klein">© 2026 chromepeps</p>
+  </div>
+</footer>
+
+<div class="korb-schleier" data-korb-zu hidden></div>
+<aside class="korb" id="korb" role="dialog" aria-modal="true" aria-labelledby="korb-titel" hidden>
+  <div class="korb-kopf">
+    <h2 id="korb-titel" class="d d--3">warenkorb</h2>
+    <button type="button" class="korb-schliessen" data-korb-zu aria-label="Warenkorb schließen">schließen</button>
+  </div>
+  <div class="korb-inhalt" data-korb-inhalt></div>
+</aside>
+
+<p class="vh" aria-live="polite" data-ansage></p>
+
+<script src="js/daten.js?v=6"></script>
+<script src="js/hero.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
+<script src="js/auspacken.js?v=6"></script>
+</body>
+</html>
