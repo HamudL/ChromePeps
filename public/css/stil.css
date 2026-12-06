@@ -1,0 +1,390 @@
+/* chromepeps – Prototyp. Schwarz, Weiß, Chrom (nur im Bild). Saira für Zeichen und Daten, Mona Sans für Text.
+   Strukturprinzip: Jeder Datenblock ist gesetzt wie das Analysefeld auf dem Etikett (dicke Linie, feine Linien, Werte rechts). */
+
+:root {
+  --schwarz: #000;
+  --weiss: #fff;
+  --papier: #e8e8e8;          /* Laborpapier, aus dem Render gemessen */
+  --text-2: #c8c8c8;          /* Fließtext auf Schwarz */
+  --grau: #8f8f8f;            /* Nebentext auf Schwarz, 6,9 : 1 */
+  --grau-papier: #4f4f4f;     /* Nebentext auf Papier, 7 : 1 */
+  --linie: #2f2f2f;
+  --rand: clamp(20px, 4.2vw, 72px);
+  --max: 1560px;
+  --kopf: 64px;
+  --r: 4px;                   /* Eckenradius wie die Innenrundung im Zeichen */
+  --spalt: clamp(12px, 2vw, 32px);
+  --bleed: calc(var(--rand) + max(0px, (100vw - var(--max)) / 2));   /* vom Raster bis zum Fensterrand */
+}
+
+/* Schriften selbst gehostet (OFL, aus @fontsource-variable), nur Latin: deckt Deutsch ab */
+@font-face { font-family: Saira; src: url(../schriften/saira.woff2) format("woff2-variations"), url(../schriften/saira.woff2) format("woff2");
+  font-weight: 100 900; font-stretch: 50% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Mona Sans"; src: url(../schriften/mona-sans.woff2) format("woff2-variations"), url(../schriften/mona-sans.woff2) format("woff2");
+  font-weight: 200 900; font-stretch: 75% 125%; font-style: normal; font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--kopf) + 16px); }
+body {
+  margin: 0; background: var(--schwarz); color: var(--weiss);
+  font-family: "Mona Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.nw { white-space: nowrap; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+.sprung { position: fixed; left: 12px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 14px; border-radius: var(--r);
+  font-family: Saira, sans-serif; font-weight: 700; text-decoration: none; }
+.sprung:focus { top: 12px; }
+
+/* ---------------------------------------------------------------- Schrift */
+.d { font-family: Saira, sans-serif; font-stretch: 125%; font-weight: 800; line-height: .92; letter-spacing: -.012em; margin: 0; }
+.d--1 { font-size: clamp(56px, 9.2vw, 156px); }
+.d--2 { font-size: clamp(36px, 5.2vw, 84px); }
+.d--3 { font-size: clamp(24px, 2.4vw, 36px); line-height: 1; }
+
+.textlink { font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 17px;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.textlink:hover { text-decoration-thickness: 4px; }
+
+/* ---------------------------------------------------------------- Raster */
+.raster { max-width: var(--max); margin-inline: auto; padding-inline: var(--rand);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); }
+.block { padding-block: clamp(96px, 12vw, 208px); }
+
+/* ---------------------------------------------------------------- Kopf (Differenz-Mischung: weiß auf Schwarz, schwarz auf Papier) */
+.kopf { position: fixed; inset: 0 0 auto 0; z-index: 20; height: var(--kopf); display: flex; align-items: center;
+  gap: clamp(18px, 3vw, 52px); padding-inline: var(--rand); color: #fff; mix-blend-mode: difference; }
+.kopf--fest { mix-blend-mode: normal; background: #000; }
+.kopf-marke { display: block; width: 46px; flex: none; }
+.kopf-marke svg { display: block; width: 100%; height: auto; fill: currentColor; }
+.kopf-nav { display: flex; gap: clamp(14px, 2.4vw, 36px); font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 16px; }
+.kopf-nav a { text-decoration: none; padding: 8px 0; }
+.kopf-nav a:hover, .kopf-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.kopf-korb { margin-left: auto; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 8px 0; cursor: pointer;
+  font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 16px; }
+.korb-zahl { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border: 2px solid currentColor;
+  border-radius: var(--r); font-size: 14px; font-weight: 800; }
+
+/* ---------------------------------------------------------------- Knöpfe */
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border-radius: var(--r);
+  border: 2px solid #fff; background: #fff; color: #000; cursor: pointer; text-decoration: none; white-space: nowrap;
+  font-family: Saira, sans-serif; font-stretch: 112%; font-weight: 800; font-size: 17px; line-height: 1; }
+.knopf:hover { background: #d6d6d6; border-color: #d6d6d6; }
+.knopf--linie { background: transparent; color: #fff; }
+.knopf--linie:hover { background: #fff; border-color: #fff; color: #000; }
+.knopf--schwarz { background: #000; border-color: #000; color: #fff; }
+.knopf--schwarz:hover { background: #333; border-color: #333; }
+
+/* ---------------------------------------------------------------- Hero */
+.hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #000; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero--statisch { background: #000 url(../bilder/hero-standbild.webp) center top / cover no-repeat; }
+.hero--statisch canvas { display: none; }
+.hero-text { position: absolute; left: var(--rand); bottom: clamp(28px, 7vh, 76px); width: min(600px, calc(100% - 2 * var(--rand))); }
+.hero-text h1 { font-size: clamp(32px, 3.5vw, 56px); }
+.hero-text p { margin-top: 18px; color: var(--text-2); max-width: 46ch; }
+.hero-text .hero-aktionen { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.hero-ruo { position: absolute; right: var(--rand); bottom: clamp(28px, 7vh, 76px); font-family: Saira, sans-serif; font-stretch: 75%;
+  font-weight: 600; font-size: 15px; color: var(--grau); }
+
+/* ---------------------------------------------------------------- Etikett = Datenblatt */
+.reihe .raster { align-items: end; row-gap: 24px; }
+.reihe h2 { grid-column: 1 / span 7; }
+.reihe-text { grid-column: 8 / span 5; color: var(--text-2); max-width: 46ch; }
+.reihe-bild { width: 100%; max-width: 2000px; margin: clamp(40px, 6vw, 96px) auto 0; }
+.etikett-flach { margin-top: clamp(64px, 9vw, 140px); margin-bottom: 0; }
+.etikett-folie { grid-column: 2 / span 10; border-radius: 6px; padding: clamp(8px, 1.4vw, 22px);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,0) 1px 3px),
+    linear-gradient(180deg, #dadada 0%, #b4b4b4 44%, #d6d6d6 68%, #c2c2c2 100%); }
+.etikett-folie img { width: 100%; }
+.etikett-zonen { grid-column: 2 / span 10; display: grid; grid-template-columns: 14fr 118fr 18fr 140fr 18fr 118fr 14fr; margin-top: 22px; }
+.etikett-zonen p { border-top: 2px solid #fff; padding-top: 12px; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.etikett-zonen p:nth-child(1) { grid-column: 2; }
+.etikett-zonen p:nth-child(2) { grid-column: 4; }
+.etikett-zonen p:nth-child(3) { grid-column: 6; }
+.etikett-zonen b { display: block; margin-bottom: 4px; font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 800; font-size: 19px; color: #fff; }
+
+/* ---------------------------------------------------------------- Kopfzeile von Abschnitten */
+.kopfzeile { align-items: end; row-gap: 16px; margin-bottom: clamp(36px, 4.5vw, 64px); }
+.kopfzeile h2 { grid-column: 1 / span 6; }
+.kopfzeile p { grid-column: 7 / span 4; color: var(--text-2); max-width: 40ch; }
+.kopfzeile .textlink { grid-column: 11 / span 2; justify-self: end; text-align: right; }
+
+/* ---------------------------------------------------------------- Kacheln */
+.kacheln { list-style: none; margin: 0 auto; row-gap: clamp(36px, 4vw, 64px); }
+.kachel { grid-column: span 3; }
+.kachel a { display: block; text-decoration: none; }
+.kachel img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #000; }
+.kachel-daten { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 4px; margin-top: 6px; padding-top: 12px; border-top: 2px solid #fff; }
+.kachel-name { font-family: Saira, sans-serif; font-stretch: 125%; font-weight: 800; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.05; }
+.kachel-preis { font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 17px; text-align: right; white-space: nowrap; }
+.kachel-meta, .kachel-rein { font-family: Saira, sans-serif; font-stretch: 75%; font-weight: 600; font-size: 15px; color: var(--grau); }
+.kachel-rein { text-align: right; }
+.kachel a:hover .kachel-name, .kachel a:focus-visible .kachel-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* ---------------------------------------------------------------- Analysefeld (wie auf dem Etikett) */
+.panel { margin-top: 30px; font-family: Saira, sans-serif; }
+.panel-kopf { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 8px solid currentColor;
+  font-stretch: 100%; font-weight: 800; font-size: 22px; line-height: 1; }
+.zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0 9px; border-bottom: 1.5px solid currentColor;
+  font-stretch: 75%; font-weight: 600; font-size: 18px; line-height: 1.2; }
+.zeile:last-child { border-bottom-width: 8px; }
+.zeile b { font-weight: 800; text-align: right; }
+.zeile a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- Chargen-Pass (Papier) */
+.papier { background: var(--papier); color: #000; padding-block: 0; }
+.papier .textlink { color: #000; }
+.pass { align-items: stretch; row-gap: 0; }
+.pass-bild { grid-column: 1 / span 6; margin: 0 0 0 calc(-1 * var(--bleed)); }
+.pass-bild img { position: sticky; top: var(--kopf); width: 100%; height: calc(100svh - var(--kopf)); object-fit: cover; object-position: 50% 45%; }
+.pass-text { grid-column: 8 / span 5; padding-block: clamp(96px, 10vw, 176px); }
+.papier--seite .pass-text { padding-top: calc(var(--kopf) + clamp(48px, 6vw, 96px)); }
+.pass-text > .d { font-size: clamp(40px, 4.6vw, 72px); }
+.pass-einleitung { margin-top: 22px; max-width: 46ch; }
+.pruef-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 30px; }
+.pruef-form label { grid-column: 1 / -1; font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 800; font-size: 17px; }
+.pruef-form input { height: 52px; min-width: 0; padding: 0 14px; border: 2px solid #000; border-radius: var(--r); background: #fff; color: #000;
+  font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 19px; }
+.pruef-form input::placeholder { color: #8a8a8a; }
+.pruef-form .knopf { min-height: 52px; }
+.pruef-hinweis { grid-column: 1 / -1; font-size: 14px; color: var(--grau-papier); }
+.pruef-fehler { margin-top: 24px; padding: 14px 0 14px 16px; border-left: 8px solid #000; font-weight: 500; max-width: 50ch; }
+
+.ergebnis { position: relative; margin-top: 30px; padding: 22px 22px 26px; background: #fff; }
+.ergebnis-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.ergebnis-kopf .d { font-size: clamp(26px, 2.4vw, 36px); }
+.ergebnis .panel { margin-top: 18px; }
+.ergebnis-fuss { margin-top: 18px; }
+
+.chargen-liste { margin-top: clamp(56px, 6vw, 88px); }
+.chargen-liste h3 { margin-bottom: 18px; }
+
+/* ---------------------------------------------------------------- Tabellen (Katalogliste, Chargenliste) */
+.liste-rahmen { grid-column: 1 / -1; overflow-x: auto; }
+.liste { width: 100%; border-collapse: collapse; font-family: Saira, sans-serif; }
+.liste th { text-align: left; padding: 0 14px 10px 0; border-bottom: 8px solid currentColor; font-stretch: 100%; font-weight: 800; font-size: 16px; white-space: nowrap; }
+.liste td { padding: 12px 14px 11px 0; border-bottom: 1.5px solid currentColor; font-stretch: 75%; font-weight: 600; font-size: 18px; vertical-align: middle; }
+.liste tbody tr:last-child td { border-bottom-width: 8px; }
+.liste .rechts { text-align: right; padding-right: 0; }
+.liste .bild { width: 72px; }
+.liste .bild img { width: 56px; height: 70px; object-fit: cover; }
+.liste .name a { font-stretch: 125%; font-weight: 800; font-size: 21px; text-decoration: none; }
+.liste .gebiet { display: block; font-size: 14px; color: var(--grau); font-weight: 600; margin-top: 2px; }
+.liste tbody tr[data-href] { cursor: pointer; }
+.liste tbody tr[data-href]:hover .name a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.charge-knopf { background: none; border: 0; padding: 0; cursor: pointer; font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 800; font-size: 17px;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- Versand: Box öffnet sich beim Scrollen
+   Grundzustand (ohne JS, reduzierte Bewegung): Standbild mit allen drei Zeilen und Absätzen.
+   .auspacken--film (auspacken.js): Bühne steht, Bildfolge läuft mit dem Scrollen, Überschrift baut sich auf.
+   .auspacken--text-unten (auspacken.js, Bildformate mittel und hoch): Box oben, Text unten.
+   Renders liegen auf echtem Schwarz wie die Seite: keine Bildkanten. */
+.versand { padding-bottom: clamp(96px, 12vw, 208px); }
+.auspacken-film { display: none; }
+.auspacken-standbild img { width: 100%; }
+.auspacken-text { padding-top: 40px; row-gap: 24px; align-content: start; }
+.auspacken-titel { grid-column: 1 / span 7; font-size: clamp(30px, 2.9vw, 50px); }
+.titel-zeile { display: block; }
+.auspacken-absaetze { grid-column: 1 / span 5; display: grid; gap: 14px; color: var(--text-2); max-width: 44ch; }
+.auspacken-absaetze .textlink { font-size: inherit; }
+/* Standbild quer: links ist das Bild schwarz, dort steht der Text auf dem Bild */
+@media (min-aspect-ratio: 5/4) {
+  .auspacken:not(.auspacken--film) .auspacken-buehne { position: relative; }
+  .auspacken:not(.auspacken--film) .auspacken-text { position: absolute; inset: 0; padding-block: 24px; align-content: center; }
+  .auspacken:not(.auspacken--film) .auspacken-titel { grid-column: 1 / span 5; }
+  .auspacken:not(.auspacken--film) .auspacken-absaetze { grid-column: 1 / span 4; }
+}
+/* Standbild mittel/hoch: unter der Box liegt nur schwarzer Boden, der wird abgeschnitten, der Text folgt darunter */
+@media (max-aspect-ratio: 5/4) {
+  .auspacken-standbild img { aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
+}
+.versand-daten { margin-top: clamp(56px, 7vw, 112px); }
+.versand-daten .panel { grid-column: 1 / span 5; margin-top: 0; }
+
+.auspacken--film { height: 380svh; }
+.auspacken--film .auspacken-buehne { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.auspacken--film .auspacken-film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.auspacken--film .auspacken-standbild { display: none; }
+.auspacken--film .auspacken-text { position: absolute; inset: 0; padding-block: calc(var(--kopf) + 24px) 56px; align-content: center; }
+.auspacken--film .auspacken-titel { grid-column: 1 / span 5; }
+.auspacken--film .auspacken-absaetze { grid-column: 1 / span 4; }
+/* kommende Zeilen stehen schon da, aber zurückgenommen: man sieht, wohin die Folge führt */
+.auspacken--film .titel-zeile { color: #333; transition: color .5s; }
+.auspacken--film .titel-zeile.an { color: #fff; }
+.auspacken--film .auspacken-absaetze p { grid-area: 1 / 1; opacity: 0; transition: opacity .4s; }
+.auspacken--film .auspacken-absaetze p.an { opacity: 1; }
+.auspacken--still .titel-zeile, .auspacken--still .auspacken-absaetze p { transition: none; }
+/* mittel, hoch: Box oben, Text unten über dem schwarzen Boden */
+.auspacken--text-unten .auspacken-text { align-content: end; padding-bottom: max(40px, 6svh); }
+.auspacken--text-unten .auspacken-titel, .auspacken--text-unten .auspacken-absaetze { grid-column: 1 / -1; }
+
+/* ---------------------------------------------------------------- Forschung */
+.forschung { padding-top: 0; }
+.forschung-bild { width: 100%; max-width: 1800px; margin: 0 auto; }
+.forschung-text { margin-top: clamp(-120px, -7vw, -32px); position: relative; row-gap: 20px; align-items: end; }
+.forschung-text h2 { grid-column: 1 / span 6; }
+.forschung-text p { grid-column: 8 / span 5; color: var(--text-2); max-width: 46ch; }
+
+/* ---------------------------------------------------------------- Katalogseite */
+.seitenkopf { padding-top: calc(var(--kopf) + clamp(56px, 8vw, 128px)); }
+.seitenkopf h1 { grid-column: 1 / -1; }
+.seitenkopf-text { grid-column: 1 / span 6; margin-top: 24px; color: var(--text-2); }
+.werkzeug { margin-top: 44px; margin-bottom: 28px; align-items: center; row-gap: 16px; }
+.filter { grid-column: 1 / span 9; display: flex; flex-wrap: wrap; gap: 8px; }
+.ansicht { grid-column: 10 / span 3; justify-self: end; display: flex; }
+.chip, .ansicht button { height: 40px; padding: 0 14px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer;
+  font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 15px; border-radius: var(--r); }
+.ansicht button { border-radius: 0; }
+.ansicht button:first-child { border-radius: var(--r) 0 0 var(--r); border-right-width: 1px; }
+.ansicht button:last-child { border-radius: 0 var(--r) var(--r) 0; border-left-width: 1px; }
+.chip[aria-pressed="true"], .ansicht button[aria-pressed="true"] { background: #fff; color: #000; }
+[data-katalog-inhalt] .kacheln { grid-column: 1 / -1; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); }
+
+/* ---------------------------------------------------------------- Produktseite */
+.produkt { padding-top: calc(var(--kopf) + clamp(24px, 4vw, 56px)); padding-bottom: clamp(64px, 8vw, 128px); row-gap: 40px; align-items: start; }
+.produkt-bild { grid-column: 1 / span 7; position: sticky; top: calc(var(--kopf) + 8px); width: 100%; justify-self: center;
+  max-width: max(320px, calc((100svh - var(--kopf) - 112px) * .8)); }
+.produkt-bild > img, .dreh img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.dreh { position: relative; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.dreh:active { cursor: grabbing; }
+.dreh img { pointer-events: none; }
+.dreh-skala { display: flex; justify-content: space-between; height: 14px; align-items: end; margin: 4px auto 0; width: min(78%, 520px); }
+.dreh-skala i { width: 1px; height: 6px; background: #4a4a4a; }
+.dreh-skala i:nth-child(5n + 1) { height: 10px; }
+.dreh-skala i.an { background: #fff; height: 14px; width: 2px; }
+.dreh-hinweis { margin-top: 8px; text-align: center; font-family: Saira, sans-serif; font-stretch: 75%; font-weight: 600; font-size: 15px; color: var(--grau); }
+.produkt-info { grid-column: 9 / span 4; padding-top: clamp(0px, 3vw, 48px); }
+.produkt-info h1 { font-size: clamp(44px, 4.8vw, 80px); overflow-wrap: normal; }
+.produkt-kurz { margin-top: 20px; color: var(--text-2); }
+.varianten { margin: 30px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.varianten legend { padding: 0; margin-bottom: 10px; font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 800; font-size: 17px; }
+.variante { position: relative; }
+.variante input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.variante span { display: inline-grid; place-items: center; min-width: 92px; height: 50px; padding: 0 16px; border: 2px solid #fff; border-radius: var(--r);
+  font-family: Saira, sans-serif; font-stretch: 112%; font-weight: 800; font-size: 18px; }
+.variante input:checked + span { background: #fff; color: #000; }
+.variante input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+.preis { margin-top: 28px; font-family: Saira, sans-serif; font-stretch: 112%; font-weight: 800; font-size: 46px; line-height: 1; }
+.preis small { display: block; margin-top: 8px; font-family: "Mona Sans", sans-serif; font-stretch: 100%; font-weight: 400; font-size: 14px; color: var(--grau); }
+.kaufen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-top: 24px; }
+.menge { display: flex; align-items: stretch; height: 52px; border: 2px solid #fff; border-radius: var(--r); }
+.menge button { width: 46px; background: none; border: 0; cursor: pointer; font-size: 22px; line-height: 1; }
+.menge output { display: grid; place-items: center; min-width: 34px; font-family: Saira, sans-serif; font-weight: 800; font-size: 18px; }
+.kaufen .knopf { min-height: 52px; }
+.versandzeile { margin-top: 14px; font-size: 14px; color: var(--grau); }
+.bericht { margin-top: 18px; }
+.ruo-box { margin-top: 34px; padding-top: 12px; border-top: 2px solid #fff; font-size: 14px; color: var(--text-2); }
+.weitere { padding-top: 0; }
+
+/* ---------------------------------------------------------------- Fuß */
+.fuss { padding: clamp(64px, 9vw, 140px) 0 40px; border-top: 1px solid var(--linie); }
+.fuss-zeichen { max-width: var(--max); margin: 0 auto; padding-inline: var(--rand); }
+.fuss-zeichen svg { display: block; width: 100%; height: auto; fill: #fff; }
+.fuss-raster { margin-top: clamp(36px, 5vw, 80px); row-gap: 22px; font-size: 15px; color: var(--grau); }
+.fuss nav { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 8px; font-family: Saira, sans-serif; font-stretch: 100%; font-weight: 700; font-size: 17px; color: #fff; }
+.fuss nav a { text-decoration: none; }
+.fuss nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.fuss-recht { grid-column: 5 / span 4; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.fuss-recht a { color: var(--text-2); text-underline-offset: 5px; text-decoration-color: var(--linie); }
+.fuss-recht a:hover { color: #fff; text-decoration-color: currentColor; }
+.fuss-ruo { grid-column: 9 / span 4; color: #fff; }
+.fuss-klein { grid-column: 1 / -1; }
+
+/* ---------------------------------------------------------------- Warenkorb */
+.korb-schleier { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .62); }
+.korb { position: fixed; top: 0; right: 0; bottom: 0; z-index: 31; width: min(460px, 100%); display: flex; flex-direction: column;
+  padding: 18px 24px 28px; overflow-y: auto; background: #fff; color: #000; animation: korb-rein .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes korb-rein { from { transform: translateX(100%); } to { transform: none; } }
+.korb-kopf { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 8px solid #000; }
+.korb-schliessen { background: none; border: 0; padding: 8px 0; cursor: pointer; font-family: Saira, sans-serif; font-weight: 700; font-size: 16px;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.korb-liste { list-style: none; margin: 0; padding: 0; }
+.korb-posten { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1.5px solid #000; }
+.korb-posten img { width: 60px; height: 75px; object-fit: cover; background: #000; }
+.korb-name { font-family: Saira, sans-serif; font-stretch: 112%; font-weight: 800; font-size: 18px; line-height: 1.1; }
+.korb-var { font-family: Saira, sans-serif; font-stretch: 75%; font-weight: 600; font-size: 15px; color: var(--grau-papier); }
+.korb-werkzeug { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.korb-werkzeug .menge { height: 36px; border-color: #000; }
+.korb-werkzeug .menge button { width: 34px; font-size: 18px; }
+.korb-werkzeug .menge output { min-width: 26px; font-size: 16px; }
+.korb-weg { background: none; border: 0; padding: 4px 0; cursor: pointer; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.korb-betrag { font-family: Saira, sans-serif; font-weight: 800; font-size: 18px; white-space: nowrap; }
+.korb-summen { margin-top: 8px; }
+.korb-summen .zeile:last-child { font-size: 22px; font-stretch: 100%; }
+.korb-frei { margin-top: 14px; font-size: 14px; color: var(--grau-papier); }
+.korb .knopf { width: 100%; margin-top: 20px; }
+.korb-notiz { margin-top: 14px; padding: 12px 0 12px 14px; border-left: 8px solid #000; font-size: 15px; }
+.korb-leer { margin-top: 28px; }
+.korb-leer .textlink { display: inline-block; margin-top: 14px; }
+
+/* ---------------------------------------------------------------- Bewegung reduzieren */
+@media (prefers-reduced-motion: reduce) {
+  .korb { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------------------------------------------------------------- Tablet */
+@media (max-width: 1080px) {
+  .kachel { grid-column: span 4; }
+  .reihe h2, .reihe-text { grid-column: 1 / -1; }
+  .kopfzeile h2 { grid-column: 1 / -1; }
+  .kopfzeile p { grid-column: 1 / span 8; }
+  .kopfzeile .textlink { grid-column: 9 / span 4; }
+  .pass-bild { grid-column: 1 / span 6; }
+  .pass-text { grid-column: 7 / span 6; }
+  .auspacken-titel { grid-column: 1 / -1; }
+  .auspacken-absaetze { grid-column: 1 / span 8; }
+  .versand-daten .panel { grid-column: 1 / span 8; }
+  .produkt-bild { grid-column: 1 / span 6; }
+  .produkt-info { grid-column: 7 / span 6; }
+  .forschung-text h2, .forschung-text p { grid-column: 1 / -1; }
+}
+
+/* ---------------------------------------------------------------- Mobil */
+@media (max-width: 720px) {
+  :root { --kopf: 56px; }
+  body { font-size: 16px; }
+  .kopf { gap: 16px; }
+  .kopf-marke { width: 38px; }
+  .kopf-nav { gap: 14px; font-size: 15px; }
+  .kopf-nav a:nth-child(3) { display: none; }
+  .kopf-korb { font-size: 0; gap: 0; }
+  .korb-zahl { font-size: 14px; }
+  .hero { min-height: 560px; }
+  .hero--statisch { background-image: url(../bilder/hero-standbild-mobil.webp); }
+  .hero-ruo { display: none; }
+  .kachel { grid-column: span 6; }
+  .kachel-daten { grid-template-columns: 1fr; }
+  .kachel-preis, .kachel-rein { text-align: left; }
+  .kopfzeile p, .kopfzeile .textlink { grid-column: 1 / -1; justify-self: start; text-align: left; }
+  .etikett-folie, .etikett-zonen { grid-column: 1 / -1; }
+  .etikett-zonen { grid-template-columns: 1fr; row-gap: 18px; }
+  .etikett-zonen p:nth-child(n) { grid-column: 1; }
+  .pass-bild { grid-column: 1 / -1; margin-right: calc(-1 * var(--bleed)); }
+  .pass-bild img { position: static; height: auto; aspect-ratio: 5 / 6; }
+  .pass-text { grid-column: 1 / -1; padding-block: 48px 88px; }
+  .papier--seite .pass-text { padding-top: 48px; }
+  .papier--seite .pass { padding-top: var(--kopf); }
+  .auspacken-absaetze, .versand-daten .panel { grid-column: 1 / -1; }
+  .produkt-bild, .produkt-info { grid-column: 1 / -1; position: static; }
+  .filter { grid-column: 1 / -1; }
+  .ansicht { grid-column: 1 / -1; justify-self: start; }
+  .liste .opt, .liste .opt2 { display: none; }
+  .liste .bild { width: 52px; }
+  .liste .bild img { width: 40px; height: 50px; }
+  .liste .name a { font-size: 19px; }
+  .seitenkopf-text { grid-column: 1 / -1; }
+  .fuss nav, .fuss-recht, .fuss-ruo { grid-column: 1 / -1; }
+  .reihe-bild { aspect-ratio: 4 / 3; object-fit: cover; }      /* mittlere drei Vials statt fünf kleiner */
+  .pruef-form { grid-template-columns: 1fr; }
+}

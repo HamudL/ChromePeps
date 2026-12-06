@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import bundleAnalyzer from "@next/bundle-analyzer";
+import { PROTOTYP_LIVE, SHOP_PFADE } from "./src/lib/prototyp-live";
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
@@ -12,12 +13,22 @@ const nextConfig: NextConfig = {
   // daher muss Next den Header selbst unterdrücken.
   poweredByHeader: false,
   async rewrites() {
-    return [
-      {
-        source: "/uploads/:path*",
-        destination: "/api/uploads/:path*",
-      },
-    ];
+    return {
+      // Prototyp-Phase: "/" liefert die statische Seite aus public/ (vor den App-Routen)
+      beforeFiles: PROTOTYP_LIVE ? [{ source: "/", destination: "/start.html" }] : [],
+      afterFiles: [
+        {
+          source: "/uploads/:path*",
+          destination: "/api/uploads/:path*",
+        },
+      ],
+      fallback: [],
+    };
+  },
+  async redirects() {
+    return PROTOTYP_LIVE
+      ? SHOP_PFADE.map((source) => ({ source, destination: "/", permanent: false }))
+      : [];
   },
   async headers() {
     // CSP: Next.js requires 'unsafe-inline' for hydration scripts and styles.
