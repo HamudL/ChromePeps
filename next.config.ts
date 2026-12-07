@@ -1,11 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
-import bundleAnalyzer from "@next/bundle-analyzer";
 import { PROTOTYP_LIVE, SHOP_PFADE } from "./src/lib/prototyp-live";
-
-const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === "true",
-});
 
 const nextConfig: NextConfig = {
   // Kein `X-Powered-By: Next.js`-Header ausliefern — unnötiger Framework-
@@ -248,9 +243,13 @@ const nextConfig: NextConfig = {
 
 // Wrap with Sentry — uploads source maps at build time so stack traces in the
 // Sentry dashboard reference the original TypeScript instead of minified JS.
-// The tunnelRoute "/monitoring" proxies Sentry ingest requests through our
-// own origin so browser adblockers can't block error reporting.
-export default withSentryConfig(withBundleAnalyzer(nextConfig), {
+// Sentry 11 unterstützt Turbopack (Next-16-Default): Source-Maps werden nach
+// dem Compile in einem Schritt hochgeladen (runAfterProductionCompile-Hook),
+// alle Optionen unten wirken auf Turbopack- und Webpack-Builds.
+// Der Adblocker-Tunnel (/monitoring) ist seit Sentry 11 keine Build-Option
+// mehr (`tunnelRoute` ist deprecated), sondern steht in den Sentry.init-Configs
+// (`tunnel` im Browser, `serveTunnelIntegration` auf dem Server).
+export default withSentryConfig(nextConfig, {
   // Source-map upload credentials — read from env at build time.
   // If any are missing, the Sentry plugin falls back to a silent no-op so
   // local dev builds keep working even without the token.
@@ -267,15 +266,14 @@ export default withSentryConfig(withBundleAnalyzer(nextConfig), {
     deleteSourcemapsAfterUpload: true,
   },
 
-  // Bypass adblockers by routing ingest through our own origin.
-  tunnelRoute: "/monitoring",
-
   // Be quiet in local builds; CI/VPS build sets CI=1 so logs surface there.
   silent: !process.env.CI,
 
   // Bundle-Größe optimieren: deaktiviert Sentry-Features die wir nicht
   // nutzen, schlankerer Client-Bundle. Replay/Debug-Builder ziehen den
   // SDK-Footprint hoch — wir tracen Errors, keine Session-Replays.
+  // `excludeDebugStatements` ersetzt das frühere
+  // `webpack.treeshake.removeDebugLogging`.
   bundleSizeOptimizations: {
     excludeDebugStatements: true,
     excludeReplayIframe: true,
@@ -283,15 +281,8 @@ export default withSentryConfig(withBundleAnalyzer(nextConfig), {
     excludeReplayWorker: true,
   },
 
-  // Webpack-Optionen — Sentry hat sie aus der Top-Level-Config in einen
-  // eigenen Namespace verschoben (Deprecation-Warnings sonst).
-  webpack: {
-    // React-Komponenten-Annotation aus. Macht das HTML messbar größer
-    // und ist nur für tiefere Sentry-React-Debugging-Features nötig.
-    reactComponentAnnotation: { enabled: false },
-    // Tree-shake `logger.*`-Aufrufe in Production.
-    treeshake: { removeDebugLogging: true },
-    // Vercel-Monitors auto-detection aus (wir sind nicht auf Vercel).
-    automaticVercelMonitors: false,
-  },
+  // React-Komponenten-Annotation aus. Macht das HTML messbar größer
+  // und ist nur für tiefere Sentry-React-Debugging-Features nötig.
+  // (Default ist aus; explizit, damit es niemand versehentlich anknipst.)
+  reactComponentAnnotation: { enabled: false },
 });
