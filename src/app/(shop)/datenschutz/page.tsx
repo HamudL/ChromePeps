@@ -186,7 +186,8 @@ export default function DatenschutzPage() {
             übermittelt und dort in unserem Auftrag verarbeitet werden. Wir haben
             Sentry so konfiguriert, dass keine Standard-Personendaten (z.B.
             IP-Adresse, Cookies) als Ereignisdaten übertragen werden
-            (sendDefaultPii deaktiviert); eine Sitzungsaufzeichnung (Session
+            (Erfassung von Nutzerdaten, Cookies und Formularinhalten im SDK
+            deaktiviert); eine Sitzungsaufzeichnung (Session
             Replay) findet nicht statt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f
             DSGVO (berechtigtes Interesse an einem stabilen, sicheren und
             fehlerfreien Betrieb der Website). Die Übermittlung in die USA erfolgt
