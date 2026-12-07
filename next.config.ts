@@ -187,7 +187,9 @@ const nextConfig: NextConfig = {
     ],
   },
   // Ensure Prisma is resolved from node_modules at runtime (not bundled)
-  serverExternalPackages: ["@prisma/client", "prisma"],
+  // (Prisma 7: Driver-Adapter @prisma/adapter-pg + `pg`; `pg` steht bereits
+  // in Nexts eingebauter Externals-Liste.)
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "prisma"],
   // Include Prisma engine binaries in standalone output trace
   outputFileTracingIncludes: {
     "/**": [

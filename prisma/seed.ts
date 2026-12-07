@@ -1,4 +1,5 @@
 import { PrismaClient, Role } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { hash } from "bcryptjs";
 import {
   JANOSHIK_BODY,
@@ -12,7 +13,10 @@ import {
   STABILITAET_BODY,
 } from "./seed-wissen-bodies";
 
-const prisma = new PrismaClient();
+// Prisma 7: Client braucht einen Driver-Adapter (siehe src/lib/db.ts).
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 async function main() {
   console.log("Seeding database...");

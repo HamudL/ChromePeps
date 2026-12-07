@@ -10,6 +10,7 @@ WORKDIR /app
 
 COPY package.json package-lock.json* yarn.lock* pnpm-lock.yaml* ./
 COPY prisma ./prisma/
+COPY prisma.config.ts ./
 
 RUN \
   if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
@@ -64,7 +65,8 @@ RUN npm run build
 FROM node:20-alpine AS runner
 WORKDIR /app
 
-# OpenSSL needed by Prisma engine binaries on Alpine
+# OpenSSL: von Prisma-CLI-Komponenten (Schema-Engine für migrate/db push)
+# weiterhin benötigt
 RUN apk add --no-cache openssl
 
 ENV NODE_ENV=production
@@ -109,6 +111,9 @@ RUN mkdir -p /app/public/uploads/products && chown -R nextjs:nodejs /app/public/
 
 # 5. Prisma schema + migrations (for prisma migrate deploy / db push)
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+# 5b. Prisma-CLI-Konfiguration (seit Prisma 7 Quelle der Datenbank-URL für
+#     migrate deploy / db push / db seed)
+COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
 
 # 6. Config files needed for prisma db seed (ts-node needs tsconfig, seed reads package.json)
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
