@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import type Stripe from "stripe";
 import { generateOrderNumber } from "@/lib/order/generate-order-number";
 import { calculateOrderTotals, TAX_MULTIPLIER } from "@/lib/order/calculate-totals";

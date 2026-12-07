@@ -1,5 +1,18 @@
 generator client {
-  provider = "prisma-client-js"
+  // Neuer Generator von Prisma 7 (prisma-client-js ist deprecated und fällt
+  // mit Prisma 8 weg). Er erzeugt TypeScript-Quellcode im Repo statt in
+  // node_modules/.prisma; Importe laufen über "@/generated/prisma/client"
+  // (bzw. "/enums" für reine Enum-Werte). Der Ordner ist generiert und
+  // steht in .gitignore — `prisma generate` läuft per postinstall, in CI
+  // und im Docker-Builder.
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  runtime      = "nodejs"
+  // "cjs": ohne `import.meta.url`-Shim. prisma/seed.ts läuft per ts-node als
+  // CommonJS (prisma.config.ts → migrations.seed); mit "esm" lädt Node die
+  // generierten Dateien dort als ES-Modul und der Seed bricht ab. Next bündelt
+  // die Dateien in beiden Formaten problemlos.
+  moduleFormat = "cjs"
 }
 
 datasource db {

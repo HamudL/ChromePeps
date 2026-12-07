@@ -15,6 +15,9 @@ node_modules
 .github/
 # Compose/Deploy-Tooling — wird im Image nicht gebraucht (nur auf dem VPS).
 docker/
+# Generierter Prisma-Client — wird im Builder per `prisma generate` frisch
+# erzeugt, ein lokaler (evtl. veralteter) Stand soll nicht ins Image.
+src/generated/
 # Test-Artefakte
 coverage/
 playwright-report/

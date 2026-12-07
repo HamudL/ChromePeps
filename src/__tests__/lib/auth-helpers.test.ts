@@ -24,7 +24,7 @@ import {
   requireRole,
   getSession,
 } from "@/lib/auth-helpers";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 
 function session(role: string, id = "user_1") {
   return { user: { id, role, email: "u@example.com" } };

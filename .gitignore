@@ -70,6 +70,8 @@ yarn-error.log*
 next-env.d.ts
 
 # prisma (migrations MUST be committed — needed for prisma migrate deploy)
+# Generierter Prisma-Client (generator "prisma-client", siehe schema.prisma)
+/src/generated/
 
 # docker volumes
 docker/data/

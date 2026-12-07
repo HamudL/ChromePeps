@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 
 interface HeaderUserMenuProps {
   user: {

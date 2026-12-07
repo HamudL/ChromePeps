@@ -26,7 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TestOrderCreateDialog } from "@/components/admin/test-order-create-dialog";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 const STATUSES = [
   "ALL",
