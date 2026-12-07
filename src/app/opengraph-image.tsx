@@ -4,7 +4,7 @@ import { APP_NAME, APP_DESCRIPTION } from "@/lib/constants";
 // Dynamic Open Graph image for the homepage / default social share card.
 // Next.js will serve this at /opengraph-image and reference it in <meta property="og:image">.
 
-export const runtime = "edge";
+// Node-Runtime (Standard): Die Edge-Runtime ist seit Next 16 deprecated.
 
 export const alt = `${APP_NAME}: Forschungspeptide mit unabhängig geprüfter Reinheit`;
 export const size = {

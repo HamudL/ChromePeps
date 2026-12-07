@@ -54,15 +54,19 @@ export const contentType = "image/png";
 export async function generateImageMetadata({
   params,
 }: {
-  // Next 16: generateImageMetadata bekommt params synchron (die Default-
-  // Funktion unten weiterhin als Promise).
-  params: { slug: string };
+  // Next 16 ruft das beim Rendern mit einem fertigen Objekt auf. Beim Build
+  // (generateStaticParams der Bildroute) kommt ein Promise bzw. gar kein
+  // Slug, weil die Produktseite keine Pfade vorrendert (generateStaticParams
+  // => []). Ohne Slug kein DB-Zugriff: Im Docker-Build gibt es keine DB.
+  params?: { slug?: string } | Promise<{ slug?: string }>;
 }) {
-  const { slug } = params;
-  const product = await db.product.findUnique({
-    where: { slug, isActive: true },
-    select: { name: true },
-  });
+  const slug = (await params)?.slug;
+  const product = slug
+    ? await db.product.findUnique({
+        where: { slug, isActive: true },
+        select: { name: true },
+      })
+    : null;
   return [
     {
       id: "product",
