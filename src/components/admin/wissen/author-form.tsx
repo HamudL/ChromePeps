@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Save, Trash2 } from "lucide-react";
@@ -36,7 +36,11 @@ export function AuthorForm({ mode, initial }: Props) {
   const [showDelete, setShowDelete] = useState(false);
 
   const [name, setName] = useState(initial.name ?? "");
-  const [slug, setSlug] = useState(initial.slug ?? "");
+  // Ohne gespeicherten Slug startet er als Ableitung aus dem Namen und
+  // folgt ihm (siehe onChange), bis er von Hand bearbeitet wird.
+  const [slug, setSlug] = useState(() =>
+    !initial.slug && initial.name ? slugify(initial.name) : (initial.slug ?? ""),
+  );
   const [slugManual, setSlugManual] = useState(Boolean(initial.slug));
   const [title, setTitle] = useState(initial.title ?? "");
   const [bio, setBio] = useState(initial.bio ?? "");
@@ -44,10 +48,6 @@ export function AuthorForm({ mode, initial }: Props) {
     initial.avatar ?? null,
   );
   const [orcid, setOrcid] = useState(initial.orcid ?? "");
-
-  useEffect(() => {
-    if (!slugManual && name) setSlug(slugify(name));
-  }, [name, slugManual]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -152,7 +152,11 @@ export function AuthorForm({ mode, initial }: Props) {
               <Input
                 id="auth-name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setName(value);
+                  if (!slugManual && value) setSlug(slugify(value));
+                }}
                 placeholder="z.B. Dr. M. Reichert"
               />
             </div>

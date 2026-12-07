@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Save, Trash2 } from "lucide-react";
@@ -34,14 +34,14 @@ export function FaqCategoryForm({
   const [showDelete, setShowDelete] = useState(false);
 
   const [name, setName] = useState(initial.name ?? "");
-  const [slug, setSlug] = useState(initial.slug ?? "");
+  // Ohne gespeicherten Slug startet er als Ableitung aus dem Namen und
+  // folgt ihm (siehe onChange), bis er von Hand bearbeitet wird.
+  const [slug, setSlug] = useState(() =>
+    !initial.slug && initial.name ? slugify(initial.name) : (initial.slug ?? ""),
+  );
   const [slugManual, setSlugManual] = useState(Boolean(initial.slug));
   const [description, setDescription] = useState(initial.description ?? "");
   const [sortOrder, setSortOrder] = useState(initial.sortOrder ?? 0);
-
-  useEffect(() => {
-    if (!slugManual && name) setSlug(slugify(name));
-  }, [name, slugManual]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -132,7 +132,11 @@ export function FaqCategoryForm({
             <Input
               id="fc-name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setName(value);
+                if (!slugManual && value) setSlug(slugify(value));
+              }}
               placeholder="z.B. Bestellung & Versand"
             />
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -104,7 +105,7 @@ export function CheckoutClient({
 
   const items = useCartStore((s) => s.items);
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [loadingAddresses, setLoadingAddresses] = useState(true);
@@ -163,10 +164,6 @@ export function CheckoutClient({
   const [addressSaving, setAddressSaving] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   // Versandtarife einmal beim Mount fetchen — ändern sich nur wenn
   // der Admin sie editiert, also kein Live-Refresh nötig.
   useEffect(() => {
@@ -189,34 +186,33 @@ export function CheckoutClient({
   // banner at the top of the page offers to sign in for anyone who
   // prefers it.
 
-  // Fetch addresses
-  const fetchAddresses = useCallback(async () => {
-    try {
-      setLoadingAddresses(true);
-      const res = await fetch("/api/addresses");
-      const json = await res.json();
-      if (json.success && json.data) {
-        setAddresses(json.data);
-        // Auto-select default address or first
-        const defaultAddr = json.data.find((a: Address) => a.isDefault);
-        if (defaultAddr) {
-          setSelectedAddressId(defaultAddr.id);
-        } else if (json.data.length > 0) {
-          setSelectedAddressId(json.data[0].id);
-        }
-      }
-    } catch {
-      // Silently handle fetch errors
-    } finally {
-      setLoadingAddresses(false);
-    }
-  }, []);
-
+  // Gespeicherte Adressen laden, sobald der User angemeldet ist.
+  // `loadingAddresses` startet bereits mit `true`, die Liste wird nur
+  // einmal pro Anmeldung geladen.
   useEffect(() => {
-    if (authStatus === "authenticated") {
-      fetchAddresses();
+    if (authStatus !== "authenticated") return;
+    async function fetchAddresses() {
+      try {
+        const res = await fetch("/api/addresses");
+        const json = await res.json();
+        if (json.success && json.data) {
+          setAddresses(json.data);
+          // Auto-select default address or first
+          const defaultAddr = json.data.find((a: Address) => a.isDefault);
+          if (defaultAddr) {
+            setSelectedAddressId(defaultAddr.id);
+          } else if (json.data.length > 0) {
+            setSelectedAddressId(json.data[0].id);
+          }
+        }
+      } catch {
+        // Silently handle fetch errors
+      } finally {
+        setLoadingAddresses(false);
+      }
     }
-  }, [authStatus, fetchAddresses]);
+    void fetchAddresses();
+  }, [authStatus]);
 
   // Handle new address submission
   const handleAddressSubmit = async () => {

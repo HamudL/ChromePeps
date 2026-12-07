@@ -38,6 +38,9 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npm run lint
+      # Next 16: next-env.d.ts (Bild-Modul-Typen wie *.png) und Routen-Typen
+      # entstanden früher nebenbei durch `next lint`; jetzt explizit erzeugen.
+      - run: npx next typegen
       - run: npx tsc --noEmit
 
       # Nicht-blockierend: meldet bekannte CVEs in Prod-Dependencies im Log,
@@ -88,7 +91,8 @@ jobs:
   # AUDIT_REPORT_v3 §6 PR 3.
   e2e:
     needs: unit-tests
-    runs-on: ubuntu-latest
+    # Playwright unterstuetzt ubuntu-latest (26.04) noch nicht: "does not support chromium on ubuntu26.04"
+    runs-on: ubuntu-24.04
     # 30 min weil playwright install bei kalten Runners 1-2 min Browser-
     # Download macht, dazu kommt npm ci (30s), build (90s), tests (5-7 min)
     # plus Postgres+Redis-Boot. Bei 20 min wurde der Job einmal gerade in
@@ -154,7 +158,7 @@ jobs:
       - run: npx prisma generate
       # `db push` ist hier OK weil die E2E-DB jedes Mal frisch ist —
       # echte Migrations brauchen wir für den Smoke nicht.
-      - run: npx prisma db push --skip-generate
+      - run: npx prisma db push
       - run: npx prisma db seed
       - run: npm run build
       # Playwright-Browser nur Chromium (siehe playwright.config.ts).

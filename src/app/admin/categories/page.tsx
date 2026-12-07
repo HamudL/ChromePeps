@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Loader2, Plus, Pencil, Trash2, FolderTree } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,23 @@ interface Category {
   _count: { products: number };
 }
 
+// Reiner Fetch ohne State: der Effect setzt den State erst im
+// Promise-Callback (react-hooks/set-state-in-effect).
+type CategoriesResult = {
+  categories: Category[] | null;
+  error: string | null;
+};
+
+async function fetchCategories(): Promise<CategoriesResult> {
+  try {
+    const res = await fetch("/api/admin/categories");
+    const json = await res.json();
+    return { categories: json.success ? json.data : null, error: null };
+  } catch {
+    return { categories: null, error: "Failed to load categories." };
+  }
+}
+
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,20 +72,19 @@ export default function AdminCategoriesPage() {
     sortOrder: "0",
   });
 
-  async function loadCategories() {
-    try {
-      const res = await fetch("/api/admin/categories");
-      const json = await res.json();
-      if (json.success) setCategories(json.data);
-    } catch {
-      setError("Failed to load categories.");
-    }
+  const applyCategories = useCallback((result: CategoriesResult) => {
+    if (result.categories) setCategories(result.categories);
+    if (result.error) setError(result.error);
     setLoading(false);
+  }, []);
+
+  async function loadCategories() {
+    applyCategories(await fetchCategories());
   }
 
   useEffect(() => {
-    loadCategories();
-  }, []);
+    void fetchCategories().then(applyCategories);
+  }, [applyCategories]);
 
   function resetForm() {
     setForm({ name: "", description: "", image: "", sortOrder: "0" });

@@ -9,7 +9,7 @@ import type {
   Address,
   Review,
   User,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 
 // ---- Product with Relations ----
 

@@ -83,6 +83,35 @@ const PAYMENT_STATUS_LABEL: Record<string, string> = {
   REFUNDED: "Erstattet",
 };
 
+async function fetchOrderStatus(
+  orderNumber: string,
+  email: string,
+): Promise<{ order: OrderStatusData | null; error: string | null }> {
+  try {
+    const res = await fetch("/api/order-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderNumber: orderNumber.trim(),
+        email: email.trim(),
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      return {
+        order: null,
+        error: json.error ?? "Fehler beim Abrufen der Bestellung.",
+      };
+    }
+    return { order: json.data, error: null };
+  } catch {
+    return {
+      order: null,
+      error: "Verbindung fehlgeschlagen. Bitte erneut versuchen.",
+    };
+  }
+}
+
 function OrderStatusInner() {
   const params = useSearchParams();
 
@@ -90,7 +119,11 @@ function OrderStatusInner() {
     params.get("orderNumber") ?? ""
   );
   const [email, setEmail] = useState(params.get("email") ?? "");
-  const [loading, setLoading] = useState(false);
+  // Kommen beide Werte aus der URL, startet die Abfrage sofort (Effect
+  // unten) — dann ist von Anfang an "lädt" der richtige Zustand.
+  const [loading, setLoading] = useState(
+    () => !!(params.get("orderNumber") && params.get("email")),
+  );
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderStatusData | null>(null);
   // Die Zugangsdaten der ERFOLGREICHEN Abfrage — bewusst getrennt von den
@@ -110,44 +143,36 @@ function OrderStatusInner() {
     }
     setLoading(true);
     setError(null);
-    try {
-      const res = await fetch("/api/order-status", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderNumber: useOrderNumber.trim(),
-          email: useEmail.trim(),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setError(json.error ?? "Fehler beim Abrufen der Bestellung.");
-        setOrder(null);
-        setLookupCredentials(null);
-        return;
-      }
-      setOrder(json.data);
-      setLookupCredentials({
-        orderNumber: useOrderNumber.trim(),
-        email: useEmail.trim(),
-      });
-    } catch {
-      setError("Verbindung fehlgeschlagen. Bitte erneut versuchen.");
-      setOrder(null);
-      setLookupCredentials(null);
-    } finally {
-      setLoading(false);
-    }
+    const result = await fetchOrderStatus(useOrderNumber, useEmail);
+    setError(result.error);
+    setOrder(result.order);
+    // Nur bei Erfolg merken — und bewusst die Daten DIESER Abfrage, nicht
+    // den aktuellen Formularinhalt (siehe Kommentar am State oben).
+    setLookupCredentials(
+      result.order
+        ? { orderNumber: useOrderNumber.trim(), email: useEmail.trim() }
+        : null,
+    );
+    setLoading(false);
   };
 
   // Auto-run if both values came from the URL (e.g. from the
-  // confirmation email's one-click link).
+  // confirmation email's one-click link). `loading` ist dafür schon
+  // per Initializer `true`, `error` noch `null`.
   useEffect(() => {
     const urlOrder = params.get("orderNumber");
     const urlEmail = params.get("email");
-    if (urlOrder && urlEmail) {
-      void lookup(urlOrder, urlEmail);
-    }
+    if (!urlOrder || !urlEmail) return;
+    void fetchOrderStatus(urlOrder, urlEmail).then((result) => {
+      setError(result.error);
+      setOrder(result.order);
+      setLookupCredentials(
+        result.order
+          ? { orderNumber: urlOrder.trim(), email: urlEmail.trim() }
+          : null,
+      );
+      setLoading(false);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

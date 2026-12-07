@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Save, Trash2 } from "lucide-react";
@@ -36,7 +36,11 @@ export function GlossarForm({ mode, initial, postSlugs }: Props) {
   const [showDelete, setShowDelete] = useState(false);
 
   const [term, setTerm] = useState(initial.term ?? "");
-  const [slug, setSlug] = useState(initial.slug ?? "");
+  // Ohne gespeicherten Slug startet er als Ableitung aus dem Begriff und
+  // folgt ihm (siehe onChange), bis er von Hand bearbeitet wird.
+  const [slug, setSlug] = useState(() =>
+    !initial.slug && initial.term ? slugify(initial.term) : (initial.slug ?? ""),
+  );
   const [slugManual, setSlugManual] = useState(Boolean(initial.slug));
   const [acronym, setAcronym] = useState(initial.acronym ?? "");
   const [shortDef, setShortDef] = useState(initial.shortDef ?? "");
@@ -44,10 +48,6 @@ export function GlossarForm({ mode, initial, postSlugs }: Props) {
   const [relatedPostSlugs, setRelatedPostSlugs] = useState<string[]>(
     initial.relatedPostSlugs ?? [],
   );
-
-  useEffect(() => {
-    if (!slugManual && term) setSlug(slugify(term));
-  }, [term, slugManual]);
 
   const isValid = useMemo(
     () =>
@@ -157,7 +157,11 @@ export function GlossarForm({ mode, initial, postSlugs }: Props) {
               <Input
                 id="g-term"
                 value={term}
-                onChange={(e) => setTerm(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setTerm(value);
+                  if (!slugManual && value) setSlug(slugify(value));
+                }}
                 placeholder="z.B. HPLC"
               />
             </div>

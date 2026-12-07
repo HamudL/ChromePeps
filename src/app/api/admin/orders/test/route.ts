@@ -22,15 +22,15 @@ import { calculateOrderTotals } from "@/lib/order/calculate-totals";
 const testOrderSchema = z.object({
   // Kunde: entweder bestehender User oder Gast (Name+E-Mail).
   customerType: z.enum(["user", "guest"]),
-  userId: z.string().cuid().optional(),
+  userId: z.cuid().optional(),
   guestName: z.string().min(1).max(120).optional(),
-  guestEmail: z.string().email().max(160).optional(),
+  guestEmail: z.email().max(160).optional(),
 
   items: z
     .array(
       z.object({
-        productId: z.string().cuid(),
-        variantId: z.string().cuid().optional(),
+        productId: z.cuid(),
+        variantId: z.cuid().optional(),
         quantity: z.number().int().min(1).max(100),
       })
     )
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
   const parsed = testOrderSchema.safeParse(raw);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }

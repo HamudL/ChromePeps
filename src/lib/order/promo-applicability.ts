@@ -1,4 +1,4 @@
-import type { DiscountType } from "@prisma/client";
+import type { DiscountType } from "@/generated/prisma/enums";
 
 /**
  * Pure helper that answers "can this promo code be applied right now?".

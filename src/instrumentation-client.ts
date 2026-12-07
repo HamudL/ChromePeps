@@ -2,6 +2,7 @@
 // The DSN is public by design (it only allows sending events, nothing else),
 // so exposing it via NEXT_PUBLIC_* is fine and required for Sentry to boot.
 import * as Sentry from "@sentry/nextjs";
+import { SENTRY_DATA_COLLECTION, SENTRY_TUNNEL_PATH } from "./sentry.shared";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -18,8 +19,12 @@ if (dsn) {
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 0,
 
-    // Don't send default PII (IP, cookies) to stay DSGVO-clean.
-    sendDefaultPii: false,
+    // Keine personenbezogenen Daten (IP, Cookies, Bodies), siehe sentry.shared.ts.
+    dataCollection: SENTRY_DATA_COLLECTION,
+
+    // Events über die eigene Origin schicken (Adblocker-Bypass). Der Server
+    // beantwortet den Pfad per serveTunnelIntegration (sentry.server.config.ts).
+    tunnel: { path: SENTRY_TUNNEL_PATH },
 
     // Silence the SDK's own console noise in prod.
     debug: false,

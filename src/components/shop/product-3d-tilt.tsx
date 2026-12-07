@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 /**
  * Product3DTilt — Pointer-reaktives 3D-Tilt für ein 2D-Produkt-Foto.
@@ -47,7 +48,8 @@ export function Product3DTilt({
   const containerRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0, scale: 1 });
   const [highlight, setHighlight] = useState({ x: 50, y: 50, visible: false });
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // Reduced-motion live aus matchMedia (Server/Hydration: `false`).
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [pressed, setPressed] = useState(false);
 
   // rAF-Throttle für pointermove: Pointer-Events feuern je nach Gerät
@@ -59,16 +61,6 @@ export function Product3DTilt({
   const lastPointerRef = useRef<{ clientX: number; clientY: number } | null>(
     null
   );
-
-  // Reduced-motion einmal beim Mount auslesen (matchMedia).
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
 
   // Pending Frame beim Unmount verwerfen — sonst feuert der Callback
   // setState auf eine bereits unmountete Komponente.

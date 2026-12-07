@@ -105,6 +105,42 @@ const defaultForm = {
   isPublished: true,
 };
 
+// Reiner Fetch ohne State: der Effect setzt den State erst im
+// Promise-Callback (react-hooks/set-state-in-effect).
+type CertificatesData = {
+  certificates: Certificate[] | null;
+  products: Product[] | null;
+  error: string | null;
+};
+
+async function fetchCertificatesData(): Promise<CertificatesData> {
+  try {
+    const [certsRes, prodsRes] = await Promise.all([
+      // Admin-Listing zieht initial bis zu 500 COAs (Hard-Cap des
+      // Endpoints). Bei größerem Bestand: Pagination-UI nachrüsten,
+      // bis dahin der Default-Pfad.
+      fetch("/api/admin/certificates?limit=500"),
+      fetch("/api/products?pageSize=100"),
+    ]);
+    const certsJson = await certsRes.json();
+    const prodsJson = await prodsRes.json();
+    return {
+      certificates: certsJson.success ? certsJson.data : null,
+      products:
+        prodsJson.success && prodsJson.data?.items
+          ? prodsJson.data.items
+          : null,
+      error: null,
+    };
+  } catch {
+    return {
+      certificates: null,
+      products: null,
+      error: "Fehler beim Laden der Daten.",
+    };
+  }
+}
+
 export default function AdminCertificatesPage() {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -121,28 +157,20 @@ export default function AdminCertificatesPage() {
   const [syncDetailsOpen, setSyncDetailsOpen] = useState(false);
   const [form, setForm] = useState(defaultForm);
 
-  const loadData = useCallback(async () => {
-    try {
-      const [certsRes, prodsRes] = await Promise.all([
-        // Admin-Listing zieht initial bis zu 500 COAs (Hard-Cap des
-        // Endpoints). Bei größerem Bestand: Pagination-UI nachrüsten,
-        // bis dahin der Default-Pfad.
-        fetch("/api/admin/certificates?limit=500"),
-        fetch("/api/products?pageSize=100"),
-      ]);
-      const certsJson = await certsRes.json();
-      const prodsJson = await prodsRes.json();
-      if (certsJson.success) setCertificates(certsJson.data);
-      if (prodsJson.success && prodsJson.data?.items) setProducts(prodsJson.data.items);
-    } catch {
-      setError("Fehler beim Laden der Daten.");
-    }
+  const applyData = useCallback((result: CertificatesData) => {
+    if (result.certificates) setCertificates(result.certificates);
+    if (result.products) setProducts(result.products);
+    if (result.error) setError(result.error);
     setLoading(false);
   }, []);
 
+  const loadData = useCallback(async () => {
+    applyData(await fetchCertificatesData());
+  }, [applyData]);
+
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    void fetchCertificatesData().then(applyData);
+  }, [applyData]);
 
   function resetForm() {
     setForm(defaultForm);

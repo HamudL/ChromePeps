@@ -13,7 +13,7 @@ import {
 } from "@/validators/product";
 import { slugify } from "@/lib/utils";
 import { CACHE_KEYS, CACHE_TTL } from "@/lib/constants";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 // GET /api/products — public, cached, filterable
 export async function GET(req: NextRequest) {
@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
   const parsed = productFilterSchema.safeParse(params);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }
@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
   const parsed = createProductSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }

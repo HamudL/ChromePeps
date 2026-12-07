@@ -15,7 +15,7 @@ import {
 import { getShopCategories } from "@/lib/shop/categories";
 import { getShopStats } from "@/lib/shop/stats";
 import type { ProductCardData } from "@/types";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 
 // force-dynamic EXPLIZIT (der Header schützt seit dem Session-Island

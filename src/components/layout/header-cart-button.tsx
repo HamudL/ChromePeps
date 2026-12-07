@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,10 +25,7 @@ export function HeaderCartButton() {
   // leeren Zustand wie der Server (kein Badge), sonst wirft React
   // einen Hydration-Mismatch. Layout-Shift entsteht dadurch nicht:
   // das Badge ist absolut positioniert und reserviert keinen Platz.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
   const displayCount = mounted ? totalItems : 0;
 
   // Kurzer Scale-Pop, sobald sich die Anzahl ändert — macht das

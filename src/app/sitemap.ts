@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { PROTOTYP_LIVE } from "@/lib/prototyp-live";
 
 // Base URL with sensible fallback for local/dev builds.
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -38,6 +39,11 @@ function staticRoutes(): SitemapEntry[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Prototyp-Phase: die Shop-Seiten leiten auf "/" um und gehören nicht in die Sitemap
+  if (PROTOTYP_LIVE) {
+    const erhalten = ["/", "/impressum", "/datenschutz", "/agb", "/widerruf"];
+    return staticRoutes().filter((r) => erhalten.includes(new URL(r.url).pathname));
+  }
   try {
     const [products, categories, blogPosts, blogCategories] =
       await Promise.all([

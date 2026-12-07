@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 /**
  * Soft gold radial gradient that follows the cursor across the whole viewport.
@@ -15,17 +16,11 @@ import { useEffect, useRef, useState } from "react";
  */
 export function MouseSpotlight() {
   const ref = useRef<HTMLDivElement>(null);
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const hasHover = window.matchMedia("(hover: hover)").matches;
-    const bigEnough = window.matchMedia("(min-width: 1024px)").matches;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (hasHover && bigEnough && !reducedMotion) setEnabled(true);
-  }, []);
+  // Server und Hydration: alles `false` → nichts rendern, danach live.
+  const hasHover = useMediaQuery("(hover: hover)");
+  const bigEnough = useMediaQuery("(min-width: 1024px)");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const enabled = hasHover && bigEnough && !reducedMotion;
 
   useEffect(() => {
     if (!enabled) return;

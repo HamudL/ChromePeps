@@ -10,6 +10,7 @@ WORKDIR /app
 
 COPY package.json package-lock.json* yarn.lock* pnpm-lock.yaml* ./
 COPY prisma ./prisma/
+COPY prisma.config.ts ./
 
 RUN \
   if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
@@ -25,7 +26,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Generate Prisma Client
+# Generate Prisma Client (nach src/generated/prisma, siehe schema.prisma —
+# .dockerignore hält einen lokalen Stand aus dem Build-Kontext heraus)
 RUN npx prisma generate
 
 # Build-time env vars (NEXT_PUBLIC_* are inlined into the JS bundle by Next.js,
@@ -64,7 +66,8 @@ RUN npm run build
 FROM node:20-alpine AS runner
 WORKDIR /app
 
-# OpenSSL needed by Prisma engine binaries on Alpine
+# OpenSSL: von Prisma-CLI-Komponenten (Schema-Engine für migrate/db push)
+# weiterhin benötigt
 RUN apk add --no-cache openssl
 
 ENV NODE_ENV=production
@@ -109,6 +112,15 @@ RUN mkdir -p /app/public/uploads/products && chown -R nextjs:nodejs /app/public/
 
 # 5. Prisma schema + migrations (for prisma migrate deploy / db push)
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+# 5b. Prisma-CLI-Konfiguration (seit Prisma 7 Quelle der Datenbank-URL für
+#     migrate deploy / db push / db seed)
+COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
+
+# 5c. Generierter Prisma-Client (Generator "prisma-client", TypeScript-Quellen
+#     unter src/generated/prisma). server.js braucht ihn nicht — Next hat ihn
+#     beim Build mitkompiliert —, aber `prisma db seed` (ts-node prisma/seed.ts)
+#     importiert ihn direkt.
+COPY --from=builder --chown=nextjs:nodejs /app/src/generated ./src/generated
 
 # 6. Config files needed for prisma db seed (ts-node needs tsconfig, seed reads package.json)
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json

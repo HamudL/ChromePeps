@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partialUpdate } from "./partial-update";
 
 export const createProductSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(200),
@@ -11,7 +12,7 @@ export const createProductSchema = z.object({
     .regex(/^[A-Z0-9-]+$/, "SKU must be uppercase alphanumeric with dashes"),
   priceInCents: z.number().int().positive("Price must be positive"),
   compareAtPriceInCents: z.number().int().positive().nullish(),
-  categoryId: z.string().cuid(),
+  categoryId: z.cuid(),
   stock: z.number().int().min(0).default(0),
   // Pro-Produkt-Schwelle für Low-Stock-Alerts (Cron + Admin-Banner).
   // 0 = Alert disabled für dieses Produkt.
@@ -54,15 +55,15 @@ export const createProductSchema = z.object({
   components: z
     .array(
       z.object({
-        componentProductId: z.string().cuid(),
+        componentProductId: z.cuid(),
         sortOrder: z.number().int().min(0).default(0),
       }),
     )
     .optional(),
 });
 
-export const updateProductSchema = createProductSchema.partial().extend({
-  id: z.string().cuid(),
+export const updateProductSchema = partialUpdate(createProductSchema).extend({
+  id: z.cuid(),
 });
 
 export const productFilterSchema = z.object({
@@ -86,8 +87,8 @@ export const createCategorySchema = z.object({
   sortOrder: z.number().int().min(0).default(0),
 });
 
-export const updateCategorySchema = createCategorySchema.partial().extend({
-  id: z.string().cuid(),
+export const updateCategorySchema = partialUpdate(createCategorySchema).extend({
+  id: z.cuid(),
 });
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;

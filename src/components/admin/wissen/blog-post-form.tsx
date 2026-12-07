@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -116,7 +116,11 @@ export function BlogPostForm({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [previewMode, setPreviewMode] = useState<"edit" | "preview">("edit");
 
-  const [slug, setSlug] = useState(initial.slug ?? "");
+  // Ohne gespeicherten Slug startet er als Ableitung aus dem Titel und
+  // folgt ihm (siehe onChange), bis er von Hand bearbeitet wird.
+  const [slug, setSlug] = useState(() =>
+    !initial.slug && initial.title ? slugify(initial.title) : (initial.slug ?? ""),
+  );
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(
     Boolean(initial.slug),
   );
@@ -151,13 +155,6 @@ export function BlogPostForm({
     Boolean(initial.publishedAt),
   );
   const [publishedAt] = useState<Date | null>(initial.publishedAt ?? null);
-
-  // Slug auto-fill aus Titel solange User ihn nicht selbst editiert hat.
-  useEffect(() => {
-    if (!slugManuallyEdited && title) {
-      setSlug(slugify(title));
-    }
-  }, [title, slugManuallyEdited]);
 
   // Markdown-Preview vom Tipp-Takt entkoppeln: ArticleLivePreview parst
   // den Body per react-markdown — vorher bei JEDEM Keystroke im
@@ -439,7 +436,11 @@ export function BlogPostForm({
                 <Input
                   id="post-title"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setTitle(value);
+                    if (!slugManuallyEdited && value) setSlug(slugify(value));
+                  }}
                   placeholder="z.B. HPLC-Reinheitsanalyse: wie wir Peptide auf 98 %+ testen"
                 />
               </div>
