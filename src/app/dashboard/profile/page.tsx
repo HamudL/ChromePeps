@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,17 +31,25 @@ export default function ProfilePage() {
   // useState-Initializer läuft nur beim ersten Render — wenn die
   // Session initial `undefined` ist (SSR → hydration → client lookup)
   // und erst danach befüllt wird, bleiben die Inputs leer. Daher
-  // unten ein useEffect der Name/Email mit dem Session-User syncht,
-  // sobald sie ankommen bzw. sich ändern.
-  const [name, setName] = useState(session?.user?.name ?? "");
-  const [email, setEmail] = useState(session?.user?.email ?? "");
+  // werden Name/Email beim Rendern mit dem Session-User gesynct,
+  // sobald sie ankommen bzw. sich ändern (State-Anpassung beim
+  // Rendern statt useEffect, siehe react.dev „You Might Not Need an
+  // Effect“).
+  const sessionName = session?.user?.name;
+  const sessionEmail = session?.user?.email;
+  const [name, setName] = useState(sessionName ?? "");
+  const [email, setEmail] = useState(sessionEmail ?? "");
 
-  useEffect(() => {
-    if (session?.user?.name) setName(session.user.name);
-  }, [session?.user?.name]);
-  useEffect(() => {
-    if (session?.user?.email) setEmail(session.user.email);
-  }, [session?.user?.email]);
+  const [syncedName, setSyncedName] = useState(sessionName);
+  if (sessionName !== syncedName) {
+    setSyncedName(sessionName);
+    if (sessionName) setName(sessionName);
+  }
+  const [syncedEmail, setSyncedEmail] = useState(sessionEmail);
+  if (sessionEmail !== syncedEmail) {
+    setSyncedEmail(sessionEmail);
+    if (sessionEmail) setEmail(sessionEmail);
+  }
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileMessage, setProfileMessage] = useState<{
     type: "success" | "error";

@@ -70,6 +70,19 @@ const emptyForm: AddressFormData = {
   isDefault: false,
 };
 
+// Reiner Fetch ohne State: der Effect setzt den State erst im
+// Promise-Callback (react-hooks/set-state-in-effect).
+async function loadAddressList(): Promise<Address[] | null> {
+  try {
+    const res = await fetch("/api/addresses");
+    const data = await res.json();
+    return data.success ? data.data : null;
+  } catch {
+    // silently fail
+    return null;
+  }
+}
+
 export default function AddressesPage() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,23 +94,18 @@ export default function AddressesPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchAddresses = useCallback(async () => {
-    try {
-      const res = await fetch("/api/addresses");
-      const data = await res.json();
-      if (data.success) {
-        setAddresses(data.data);
-      }
-    } catch {
-      // silently fail
-    } finally {
-      setLoading(false);
-    }
+  const applyAddresses = useCallback((list: Address[] | null) => {
+    if (list) setAddresses(list);
+    setLoading(false);
   }, []);
 
+  const fetchAddresses = useCallback(async () => {
+    applyAddresses(await loadAddressList());
+  }, [applyAddresses]);
+
   useEffect(() => {
-    fetchAddresses();
-  }, [fetchAddresses]);
+    void loadAddressList().then(applyAddresses);
+  }, [applyAddresses]);
 
   function openAddDialog() {
     setEditingId(null);

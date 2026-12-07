@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 // Three.js (~540 KB raw / ~150 KB gzip) wird NUR geladen wenn:
 //   - User ist auf Desktop (>= 768 px) UND
@@ -28,32 +28,16 @@ function StaticLogo() {
 }
 
 export function HeroLogo() {
-  const [isDesktop, setIsDesktop] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const mqDesktop = window.matchMedia("(min-width: 768px)");
-    setIsDesktop(mqDesktop.matches);
-    const desktopHandler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mqDesktop.addEventListener("change", desktopHandler);
-
-    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mqMotion.matches);
-    const motionHandler = (e: MediaQueryListEvent) =>
-      setPrefersReducedMotion(e.matches);
-    mqMotion.addEventListener("change", motionHandler);
-
-    return () => {
-      mqDesktop.removeEventListener("change", desktopHandler);
-      mqMotion.removeEventListener("change", motionHandler);
-    };
-  }, []);
+  // Beide Werte sind beim Server-Rendern und während der Hydration
+  // `false` (→ StaticLogo wie im Server-HTML), danach live aus matchMedia.
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   // SSR + mobile + reduced-motion → static CSS logo (kein WebGL, kein
   // Three.js-Download, keine Animation-Loop).
-  if (!mounted || !isDesktop || prefersReducedMotion) return <StaticLogo />;
+  if (!isDesktop || prefersReducedMotion) return <StaticLogo />;
   // Desktop WebGL logo has no DOM heading — add a visually hidden h1 so the
   // page retains its document outline for screen readers and assistive tech.
   return (

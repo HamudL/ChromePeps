@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, use } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import {
@@ -53,7 +54,7 @@ export function CheckoutSuccessClient({
   const clearCart = useCartStore((s) => s.clearCart);
   const clearedRef = useRef(false);
   const verifiedRef = useRef(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [stripeOrder, setStripeOrder] = useState<{
     orderId: string;
@@ -66,10 +67,6 @@ export function CheckoutSuccessClient({
   // "Bestellung verfolgen" → /order-status for guests.
   const { status: authStatus } = useSession();
   const isGuest = authStatus === "unauthenticated";
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Cart NICHT mehr rein URL-getriggert leeren: jeder Aufruf von
   // /checkout/success?... (Bookmark, Reload, fremder Link) hat vorher

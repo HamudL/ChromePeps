@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useVisibilityGatedRaf } from "@/hooks/use-visibility-gated-raf";
 
 interface PeptideNetworkProps {
@@ -32,16 +33,11 @@ export function PeptideNetwork({
   // Frame-Callback für useVisibilityGatedRaf — wird im Setup-Effekt
   // gesetzt, weil der Tick über Canvas-State closed, der erst dort entsteht.
   const tickRef = useRef<(() => void) | null>(null);
-  const [shouldRender, setShouldRender] = useState(false);
-
-  // Gate: mobile + reduced-motion skip. Runs once on mount.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const okSize = window.matchMedia("(min-width: 768px)").matches;
-    const okMotion = !window.matchMedia("(prefers-reduced-motion: reduce)")
-      .matches;
-    if (okSize && okMotion) setShouldRender(true);
-  }, []);
+  // Gate: mobile + reduced-motion skip. Server und Hydration: `false`
+  // (nichts rendern), danach live aus matchMedia.
+  const okSize = useMediaQuery("(min-width: 768px)");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const shouldRender = okSize && !reducedMotion;
 
   useEffect(() => {
     if (!shouldRender) return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useImperativeHandle, useRef } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 
 /**
@@ -35,6 +35,22 @@ interface Props {
 export function HCaptchaWidget({ onVerify, onExpire, resetRef }: Props) {
   const widgetRef = useRef<HCaptcha>(null);
 
+  // resetRef über Ref-Forwarding-Substitut: die Reset-Funktion wird per
+  // useImperativeHandle in den Caller-Ref geschrieben (nach dem Commit,
+  // nicht während des Renderns). So kann der Caller
+  // `resetRef.current?.resetCaptcha()` aufrufen, ohne wirklich
+  // forwardRef zu brauchen (HCaptcha-Komponente unterstützt das nicht
+  // sauber für externe Refs).
+  useImperativeHandle(
+    resetRef,
+    () => ({
+      resetCaptcha: () => {
+        widgetRef.current?.resetCaptcha();
+      },
+    }),
+    [],
+  );
+
   const sitekey = process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY;
   if (!sitekey) {
     return (
@@ -42,19 +58,6 @@ export function HCaptchaWidget({ onVerify, onExpire, resetRef }: Props) {
         ⚠ HCAPTCHA_SITE_KEY fehlt — Captcha temporär deaktiviert.
       </p>
     );
-  }
-
-  // resetRef über Ref-Forwarding-Substitut: jedes Render schreibt die
-  // aktuelle Reset-Funktion in den Caller-Ref. So kann der Caller
-  // `resetRef.current?.resetCaptcha()` aufrufen, ohne wirklich
-  // forwardRef zu brauchen (HCaptcha-Komponente unterstützt das nicht
-  // sauber für externe Refs).
-  if (resetRef) {
-    resetRef.current = {
-      resetCaptcha: () => {
-        widgetRef.current?.resetCaptcha();
-      },
-    };
   }
 
   return (

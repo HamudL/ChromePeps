@@ -65,10 +65,25 @@ export function WissenSearchBox() {
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Neue Treffer → alte Pfeiltasten-Position ist bedeutungslos. Daher
+  // wird `activeIndex` überall dort zurückgesetzt, wo `result` neu
+  // gesetzt wird (statt per Effect auf `result`).
+  //
+  // Dropdown zu → keine aktive Option mehr (sonst zeigt
+  // aria-activedescendant auf ein nicht gerendertes Element). Daher
+  // schließt alles das Dropdown über closeDropdown().
+  function closeDropdown() {
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
   // Click-outside + Escape: Dropdown schließen.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        setActiveIndex(-1);
+      }
     }
     function onClick(e: MouseEvent) {
       if (
@@ -76,6 +91,7 @@ export function WissenSearchBox() {
         !containerRef.current.contains(e.target as Node)
       ) {
         setOpen(false);
+        setActiveIndex(-1);
       }
     }
     document.addEventListener("keydown", onKey);
@@ -86,15 +102,23 @@ export function WissenSearchBox() {
     };
   }, []);
 
+  // Eingabe: zu kurze Query leert die Treffer sofort, sonst läuft ab
+  // jetzt die (debounced) Suche im Effect unten.
+  function updateQuery(next: string) {
+    setQuery(next);
+    if (next.trim().length < 2) {
+      setResult(null);
+      setActiveIndex(-1);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+  }
+
   // Debounced fetch.
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setResult(null);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
+    if (trimmed.length < 2) return;
     const handle = setTimeout(async () => {
       try {
         const res = await fetch(
@@ -111,6 +135,7 @@ export function WissenSearchBox() {
       } catch {
         setResult({ posts: [], glossar: [], faq: [] });
       }
+      setActiveIndex(-1);
       setLoading(false);
     }, DEBOUNCE_MS);
     return () => clearTimeout(handle);
@@ -136,17 +161,6 @@ export function WissenSearchBox() {
     ];
   }, [result]);
 
-  // Neue Treffer → alte Pfeiltasten-Position ist bedeutungslos.
-  useEffect(() => {
-    setActiveIndex(-1);
-  }, [result]);
-
-  // Dropdown zu → keine aktive Option mehr (sonst zeigt
-  // aria-activedescendant auf ein nicht gerendertes Element).
-  useEffect(() => {
-    if (!open) setActiveIndex(-1);
-  }, [open]);
-
   // Aktive Option im scrollbaren Dropdown sichtbar halten.
   useEffect(() => {
     if (activeIndex < 0) return;
@@ -171,7 +185,7 @@ export function WissenSearchBox() {
     } else if (e.key === "Enter") {
       if (open && activeIndex >= 0 && options[activeIndex]) {
         e.preventDefault();
-        setOpen(false);
+        closeDropdown();
         router.push(options[activeIndex].href);
       }
     }
@@ -196,7 +210,7 @@ export function WissenSearchBox() {
       <input
         type="search"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => updateQuery(e.target.value)}
         onFocus={() => result && setOpen(true)}
         onKeyDown={handleInputKeyDown}
         placeholder='Begriff, Substanz oder Methode suchen — z. B. „Tirzepatid HPLC"'
@@ -214,9 +228,8 @@ export function WissenSearchBox() {
         <button
           type="button"
           onClick={() => {
-            setQuery("");
-            setResult(null);
-            setOpen(false);
+            updateQuery("");
+            closeDropdown();
           }}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1.5"
           aria-label="Suche zurücksetzen"
@@ -254,7 +267,7 @@ export function WissenSearchBox() {
                     "block px-4 py-2.5 hover:bg-muted/40 transition-colors",
                     activeIndex === i && "bg-muted/40",
                   )}
-                  onClick={() => setOpen(false)}
+                  onClick={closeDropdown}
                 >
                   <p className="text-sm font-medium line-clamp-1">
                     {p.title}
@@ -286,7 +299,7 @@ export function WissenSearchBox() {
                     "block px-4 py-2.5 hover:bg-muted/40 transition-colors",
                     activeIndex === glossarOffset + i && "bg-muted/40",
                   )}
-                  onClick={() => setOpen(false)}
+                  onClick={closeDropdown}
                 >
                   <p className="text-sm">
                     <span className="font-semibold">{g.term}</span>
@@ -320,7 +333,7 @@ export function WissenSearchBox() {
                     "block px-4 py-2.5 hover:bg-muted/40 transition-colors",
                     activeIndex === faqOffset + i && "bg-muted/40",
                   )}
-                  onClick={() => setOpen(false)}
+                  onClick={closeDropdown}
                 >
                   <p className="text-sm font-medium line-clamp-1">
                     {f.question}

@@ -70,6 +70,27 @@ const INITIAL_FORM = {
   expiresAt: "",
 };
 
+// Reiner Fetch ohne State: der Effect setzt den State erst im
+// Promise-Callback (react-hooks/set-state-in-effect).
+type PromosResult = {
+  promos: PromoCode[] | null;
+  error: string | null;
+};
+
+async function fetchPromos(): Promise<PromosResult> {
+  try {
+    const res = await fetch("/api/admin/promos");
+    const json = await res.json();
+    if (json.success) return { promos: json.data, error: null };
+    return {
+      promos: null,
+      error: json.error || "Failed to load promo codes",
+    };
+  } catch {
+    return { promos: null, error: "Network error. Please try again." };
+  }
+}
+
 export default function AdminPromosPage() {
   const [promos, setPromos] = useState<PromoCode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,27 +102,22 @@ export default function AdminPromosPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const loadPromos = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch("/api/admin/promos");
-      const json = await res.json();
-      if (json.success) {
-        setPromos(json.data);
-      } else {
-        setError(json.error || "Failed to load promo codes");
-      }
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+  const applyPromos = useCallback((result: PromosResult) => {
+    if (result.promos) setPromos(result.promos);
+    if (result.error) setError(result.error);
+    setLoading(false);
   }, []);
 
+  const loadPromos = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    applyPromos(await fetchPromos());
+  }, [applyPromos]);
+
+  // Erstes Laden: `loading` startet mit `true`, `error` mit `null`.
   useEffect(() => {
-    loadPromos();
-  }, [loadPromos]);
+    void fetchPromos().then(applyPromos);
+  }, [applyPromos]);
 
   const openCreate = () => {
     setEditingId(null);
