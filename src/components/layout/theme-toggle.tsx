@@ -1,8 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+// Quelle der Wahrheit ist die `.dark`-Klasse am <html>. Beobachtet
+// per MutationObserver, damit der Button auch Änderungen von außen
+// mitbekommt. Server und Hydration: `false` (neutral, Mond-Icon).
+function subscribeToThemeClass(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+function isDarkClassSet() {
+  return document.documentElement.classList.contains("dark");
+}
 
 /**
  * Leichtgewichtiger Dark-Mode-Toggle (bewusst KEIN next-themes — spart die
@@ -14,17 +30,14 @@ import { Button } from "@/components/ui/button";
  * Default ist Light — Dark wird bewusst aktiviert (kein system-default).
  */
 export function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-    setMounted(true);
-  }, []);
+  const dark = useSyncExternalStore(
+    subscribeToThemeClass,
+    isDarkClassSet,
+    () => false,
+  );
 
   function toggle() {
     const next = !dark;
-    setDark(next);
     document.documentElement.classList.toggle("dark", next);
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
@@ -42,8 +55,8 @@ export function ThemeToggle() {
         dark ? "Helles Design aktivieren" : "Dunkles Design aktivieren"
       }
     >
-      {/* Vor dem Mount neutral (Mond) — vermeidet Hydration-Mismatch-Flash */}
-      {mounted && dark ? (
+      {/* Vor der Hydration neutral (Mond) — vermeidet Hydration-Mismatch */}
+      {dark ? (
         <Sun className="h-5 w-5" />
       ) : (
         <Moon className="h-5 w-5" />

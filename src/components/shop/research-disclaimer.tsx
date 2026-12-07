@@ -1,14 +1,38 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/constants";
 
 const STORAGE_KEY = "research-disclaimer-accepted";
 
+// Bestätigung liegt in localStorage. Über das storage-Event wird auch
+// eine Bestätigung in einem anderen Tab übernommen. Ist localStorage
+// blockiert, gilt „nicht bestätigt“ (Hinweis wird gezeigt).
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+function readAccepted() {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function ResearchDisclaimer() {
-  const [visible, setVisible] = useState(false);
+  // Server und Hydration: als bestätigt behandeln → nichts rendern,
+  // wie bisher vor dem Mount. Danach entscheidet localStorage.
+  const accepted = useSyncExternalStore(
+    subscribeToStorage,
+    readAccepted,
+    () => true,
+  );
+  const [dismissed, setDismissed] = useState(false);
+  const visible = !accepted && !dismissed;
   const [checked, setChecked] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
@@ -16,14 +40,6 @@ export function ResearchDisclaimer() {
   // wiederhergestellt (Standard-Modal-Verhalten, sonst springt der
   // Screenreader-Cursor zurück an den Anfang der Seite).
   const previouslyFocused = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    // Only show if not previously accepted
-    if (typeof window !== "undefined") {
-      const accepted = localStorage.getItem(STORAGE_KEY);
-      if (!accepted) setVisible(true);
-    }
-  }, []);
 
   // Modal-Lifecycle: Body-Scroll-Lock, Initial-Fokus auf die Checkbox,
   // Tab-Trap, Escape ignoriert (User MUSS bestätigen — das ist by
@@ -86,8 +102,12 @@ export function ResearchDisclaimer() {
   if (!visible) return null;
 
   const handleAccept = () => {
-    localStorage.setItem(STORAGE_KEY, "true");
-    setVisible(false);
+    try {
+      localStorage.setItem(STORAGE_KEY, "true");
+    } catch {
+      /* localStorage blockiert — Bestätigung gilt dann nur für diesen Besuch */
+    }
+    setDismissed(true);
   };
 
   return (

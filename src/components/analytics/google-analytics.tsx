@@ -1,18 +1,14 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useCookieConsent } from "@/store/cookie-consent-store";
 
 const GA_MEASUREMENT_ID = "G-0N2ETR0S31";
 
 export function GoogleAnalytics() {
   const decision = useCookieConsent((s) => s.decision);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   // Only load GA4 after the user explicitly accepted cookies (DSGVO)
   if (!mounted || decision !== "accepted") return null;

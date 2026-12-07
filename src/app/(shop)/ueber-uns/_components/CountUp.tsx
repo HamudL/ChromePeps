@@ -1,6 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
+
+function formatNumber(v: number, decimals: number) {
+  return v.toLocaleString("de-DE", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
 
 /**
  * Count-up-Zahl, die bei In-View hochzählt (ersetzt die frühere
@@ -25,29 +33,16 @@ export function CountUp({
   durationMs?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(value === null ? fallback : "0");
+  const [display, setDisplay] = useState("0");
+  // Server und Hydration: `false` → "0" wie bisher im Server-HTML.
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useEffect(() => {
-    if (value === null) {
-      setDisplay(fallback);
-      return;
-    }
+    if (value === null || reduced) return;
     const node = ref.current;
     if (!node) return;
 
-    const fmt = (v: number) =>
-      v.toLocaleString("de-DE", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      });
-
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduced) {
-      setDisplay(fmt(value));
-      return;
-    }
+    const fmt = (v: number) => formatNumber(v, decimals);
 
     let raf = 0;
     let started = false;
@@ -80,11 +75,19 @@ export function CountUp({
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [value, decimals, fallback, durationMs]);
+  }, [value, decimals, durationMs, reduced]);
+
+  // Ohne Wert: Fallback-Text. Bei reduzierter Bewegung: sofort der Endwert.
+  const shown =
+    value === null
+      ? fallback
+      : reduced
+        ? formatNumber(value, decimals)
+        : display;
 
   return (
     <span ref={ref}>
-      {display}
+      {shown}
       {suffix ? <small>{suffix}</small> : null}
     </span>
   );
