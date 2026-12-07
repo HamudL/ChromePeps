@@ -105,7 +105,7 @@ fi
 #       prisma/migrations/ an, idempotent (skipped wenn nichts pending).
 #       Wichtig für Migrations mit Backfill-SQL (z.B. denormalisiert →
 #       FK-Modell-Refactoring), die `db push` nicht abdecken kann.
-#   (b) `prisma db push --skip-generate` — sichert ab dass das laufende
+#   (b) `prisma db push` — sichert ab dass das laufende
 #       Schema mit der schema.prisma 1:1 matched. Wenn (a) lief, sieht
 #       (b) "no changes". Wenn (a) nichts hatte (z.B. ad-hoc Schema-
 #       Tweaks ohne Migration), pflegt (b) sie ein.
@@ -143,7 +143,7 @@ if ! docker compose run --rm --no-deps -T app npx prisma migrate deploy; then
   log "ERROR: prisma migrate deploy failed. Old app container is still serving. Aborting deploy."
   exit 1
 fi
-if ! docker compose run --rm --no-deps -T app npx prisma db push --skip-generate; then
+if ! docker compose run --rm --no-deps -T app npx prisma db push; then
   log "ERROR: prisma db push failed (after migrate deploy). Old app container is still serving. Aborting deploy."
   exit 1
 fi

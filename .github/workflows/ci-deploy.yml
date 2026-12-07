@@ -155,7 +155,7 @@ jobs:
       - run: npx prisma generate
       # `db push` ist hier OK weil die E2E-DB jedes Mal frisch ist —
       # echte Migrations brauchen wir für den Smoke nicht.
-      - run: npx prisma db push --skip-generate
+      - run: npx prisma db push
       - run: npx prisma db seed
       - run: npm run build
       # Playwright-Browser nur Chromium (siehe playwright.config.ts).

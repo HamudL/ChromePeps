@@ -4,7 +4,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Verbindungs-URL steht seit Prisma 7 in prisma.config.ts (Migrate/CLI)
+  // bzw. im Driver-Adapter in src/lib/db.ts (Runtime).
 }
 
 // ============================================================
