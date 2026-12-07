@@ -38,6 +38,9 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npm run lint
+      # Next 16: next-env.d.ts (Bild-Modul-Typen wie *.png) und Routen-Typen
+      # entstanden früher nebenbei durch `next lint`; jetzt explizit erzeugen.
+      - run: npx next typegen
       - run: npx tsc --noEmit
 
       # Nicht-blockierend: meldet bekannte CVEs in Prod-Dependencies im Log,

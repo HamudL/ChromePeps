@@ -9,7 +9,7 @@ import type { Role } from "@prisma/client";
  * This file MUST NOT import anything that relies on Node-only APIs
  * — no Prisma client, no ioredis, no `bcryptjs`, no `fs`/`crypto`
  * beyond what Edge Runtime polyfills. The purpose is to be safely
- * importable from `src/middleware.ts` (which runs on Edge) without
+ * importable from `src/proxy.ts` (früher middleware.ts auf Edge) without
  * dragging a Node runtime into the edge bundle.
  *
  * The real auth implementation lives in `src/lib/auth.ts`, which
