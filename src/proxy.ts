@@ -14,6 +14,11 @@ import { authConfig } from "@/lib/auth.config";
 // This pattern — one tiny NextAuth() in middleware, one full
 // NextAuth() in the Node-side auth.ts — is the canonical v5 split
 // for supporting Edge middleware.
+//
+// Next 16: `middleware.ts` heißt jetzt `proxy.ts` und läuft immer in der
+// Node-Runtime (kein Edge mehr). Die schlanke Aufteilung bleibt trotzdem:
+// Der Proxy läuft vor jeder gematchten Anfrage und soll weder Prisma noch
+// Redis anfassen.
 const { auth } = NextAuth(authConfig);
 
 export default auth((req) => {

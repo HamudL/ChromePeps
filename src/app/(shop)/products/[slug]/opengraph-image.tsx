@@ -54,9 +54,11 @@ export const contentType = "image/png";
 export async function generateImageMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  // Next 16: generateImageMetadata bekommt params synchron (die Default-
+  // Funktion unten weiterhin als Promise).
+  params: { slug: string };
 }) {
-  const { slug } = await params;
+  const { slug } = params;
   const product = await db.product.findUnique({
     where: { slug, isActive: true },
     select: { name: true },
