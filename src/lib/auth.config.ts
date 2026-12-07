@@ -1,7 +1,7 @@
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import type { NextAuthConfig } from "next-auth";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 
 /**
  * Edge-safe NextAuth config.

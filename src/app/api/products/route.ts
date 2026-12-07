@@ -13,7 +13,7 @@ import {
 } from "@/validators/product";
 import { slugify } from "@/lib/utils";
 import { CACHE_KEYS, CACHE_TTL } from "@/lib/constants";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 // GET /api/products — public, cached, filterable
 export async function GET(req: NextRequest) {

@@ -30,6 +30,8 @@ const eslintConfig = defineConfig([
     // Statische Prototyp-Seite (public/start.html + js/) — kein App-Code,
     // wurde auch von `next lint` nie geprüft.
     "public/**",
+    // Generierter Prisma-Client (prisma generate) — kein handgeschriebener Code.
+    "src/generated/**",
   ]),
 ]);
 

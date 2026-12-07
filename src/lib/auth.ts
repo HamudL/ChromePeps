@@ -5,7 +5,7 @@ import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { loginSchema } from "@/validators/auth";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 import { authConfig } from "@/lib/auth.config";
 import {
   verifyTotpCode,
@@ -154,7 +154,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // Seit next-auth@beta.31 + @auth/prisma-adapter@2.11.2 pinnen beide
   // Pakete dieselbe @auth/core-Version (0.41.2) — der frühere
   // `as any`-Cast gegen den Branded-Type-Skew ist nicht mehr nötig.
-  adapter: PrismaAdapter(db),
+  // Der Cast hier betrifft nur den Prisma-Typ: @auth/prisma-adapter tippt
+  // seinen Parameter gegen `PrismaClient` aus "@prisma/client" (Generator
+  // prisma-client-js), wir erzeugen den Client seit Prisma 7 mit dem
+  // Generator "prisma-client" nach src/generated/prisma. Zur Laufzeit ist
+  // es derselbe Client; der Adapter nutzt nur die Standard-Model-Delegates
+  // (user, account, session, verificationToken).
+  adapter: PrismaAdapter(db as unknown as Parameters<typeof PrismaAdapter>[0]),
 
   providers: [
     Credentials({
