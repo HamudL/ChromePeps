@@ -49,7 +49,7 @@ export interface AuthActionResult {
 export async function checkLoginRateLimit(
   email: string,
 ): Promise<AuthActionResult> {
-  const parsed = z.string().email().safeParse(email);
+  const parsed = z.email().safeParse(email);
   if (!parsed.success) {
     return { success: false, error: "Invalid email format." };
   }
@@ -91,7 +91,7 @@ export async function registerAction(
 
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.errors[0].message };
+    return { success: false, error: parsed.error.issues[0].message };
   }
 
   // Captcha-Threshold: gleiche Logik wie beim Login.

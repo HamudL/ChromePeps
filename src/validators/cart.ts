@@ -12,8 +12,8 @@ export const syncCartSchema = z.object({
   items: z
     .array(
       z.object({
-        productId: z.string().cuid(),
-        variantId: z.string().cuid().nullable().default(null),
+        productId: z.cuid(),
+        variantId: z.cuid().nullable().default(null),
         quantity: z.number().int().min(1).max(99),
       })
     )

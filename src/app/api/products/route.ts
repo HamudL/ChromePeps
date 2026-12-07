@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
   const parsed = productFilterSchema.safeParse(params);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }
@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
   const parsed = createProductSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }

@@ -25,7 +25,7 @@ const reorderSchema = z.object({
   updates: z
     .array(
       z.object({
-        id: z.string().cuid(),
+        id: z.cuid(),
         sortOrder: z.number().int().min(0),
       }),
     )
@@ -46,7 +46,7 @@ export async function PATCH(req: NextRequest) {
   const parsed = reorderSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 },
     );
   }

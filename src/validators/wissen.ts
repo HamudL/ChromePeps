@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partialUpdate } from "./partial-update";
 
 /**
  * Validators für das Wissen-CMS unter /admin/wissen.
@@ -25,8 +26,8 @@ export const createAuthorSchema = z.object({
   orcid: z.string().max(40).nullish(),
 });
 
-export const updateAuthorSchema = createAuthorSchema.partial().extend({
-  id: z.string().cuid(),
+export const updateAuthorSchema = partialUpdate(createAuthorSchema).extend({
+  id: z.cuid(),
 });
 
 export type CreateAuthorInput = z.infer<typeof createAuthorSchema>;
@@ -41,9 +42,8 @@ export const createBlogCategorySchema = z.object({
   sortOrder: z.number().int().min(0).default(0),
 });
 
-export const updateBlogCategorySchema = createBlogCategorySchema
-  .partial()
-  .extend({ id: z.string().cuid() });
+export const updateBlogCategorySchema = partialUpdate(createBlogCategorySchema)
+  .extend({ id: z.cuid() });
 
 export type CreateBlogCategoryInput = z.infer<
   typeof createBlogCategorySchema
@@ -65,8 +65,8 @@ export const createBlogPostSchema = z.object({
   contentMdx: z.string().min(20, "Body mindestens 20 Zeichen"),
   coverImage: z.string().nullish(),
   readingMinutes: z.number().int().min(1).max(120).default(5),
-  authorId: z.string().cuid("Author ist Pflicht"),
-  categoryId: z.string().cuid("Kategorie ist Pflicht"),
+  authorId: z.cuid("Author ist Pflicht"),
+  categoryId: z.cuid("Kategorie ist Pflicht"),
   tags: z.array(z.string().max(40)).max(20).default([]),
   relatedGlossarSlugs: z.array(z.string().max(80)).max(20).default([]),
   featuredBatchProductSlug: z.string().max(120).nullish(),
@@ -78,8 +78,8 @@ export const createBlogPostSchema = z.object({
   updatedManually: z.coerce.date().nullish(),
 });
 
-export const updateBlogPostSchema = createBlogPostSchema.partial().extend({
-  id: z.string().cuid(),
+export const updateBlogPostSchema = partialUpdate(createBlogPostSchema).extend({
+  id: z.cuid(),
 });
 
 export type CreateBlogPostInput = z.infer<typeof createBlogPostSchema>;
@@ -94,23 +94,22 @@ export const createFaqCategorySchema = z.object({
   sortOrder: z.number().int().min(0).default(0),
 });
 
-export const updateFaqCategorySchema = createFaqCategorySchema
-  .partial()
-  .extend({ id: z.string().cuid() });
+export const updateFaqCategorySchema = partialUpdate(createFaqCategorySchema)
+  .extend({ id: z.cuid() });
 
 export type CreateFaqCategoryInput = z.infer<typeof createFaqCategorySchema>;
 export type UpdateFaqCategoryInput = z.infer<typeof updateFaqCategorySchema>;
 
 export const createFaqItemSchema = z.object({
-  categoryId: z.string().cuid(),
+  categoryId: z.cuid(),
   question: z.string().min(3).max(500),
   answer: z.string().min(3).max(5000),
   sortOrder: z.number().int().min(0).default(0),
   isPublished: z.boolean().default(true),
 });
 
-export const updateFaqItemSchema = createFaqItemSchema.partial().extend({
-  id: z.string().cuid(),
+export const updateFaqItemSchema = partialUpdate(createFaqItemSchema).extend({
+  id: z.cuid(),
 });
 
 export type CreateFaqItemInput = z.infer<typeof createFaqItemSchema>;
@@ -127,9 +126,8 @@ export const createGlossarTermSchema = z.object({
   relatedPostSlugs: z.array(z.string().max(80)).max(20).default([]),
 });
 
-export const updateGlossarTermSchema = createGlossarTermSchema
-  .partial()
-  .extend({ id: z.string().cuid() });
+export const updateGlossarTermSchema = partialUpdate(createGlossarTermSchema)
+  .extend({ id: z.cuid() });
 
 export type CreateGlossarTermInput = z.infer<typeof createGlossarTermSchema>;
 export type UpdateGlossarTermInput = z.infer<typeof updateGlossarTermSchema>;

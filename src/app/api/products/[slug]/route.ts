@@ -151,7 +151,7 @@ export async function PATCH(
   const parsed = updateProductSchema.safeParse({ ...body, id: existing.id });
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }

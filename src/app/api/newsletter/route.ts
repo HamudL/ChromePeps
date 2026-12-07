@@ -15,7 +15,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 // rest of the codebase and catches more edge cases (RFC-5321 length limits,
 // tripled dots, etc.) than the previous `^[^\s@]+@[^\s@]+\.[^\s@]+$`.
 const newsletterSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
 });
 
 /** POST /api/newsletter — subscribe (sends double-opt-in email) */

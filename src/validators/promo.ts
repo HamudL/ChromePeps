@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partialUpdate } from "./partial-update";
 
 export const createPromoCodeSchema = z.object({
   code: z
@@ -14,11 +15,11 @@ export const createPromoCodeSchema = z.object({
   minOrderCents: z.number().int().min(0).nullable().optional(),
   isActive: z.boolean().default(true),
   isCombinable: z.boolean().default(false),
-  startsAt: z.string().datetime().nullable().optional(),
-  expiresAt: z.string().datetime().nullable().optional(),
+  startsAt: z.iso.datetime().nullable().optional(),
+  expiresAt: z.iso.datetime().nullable().optional(),
 });
 
-export const updatePromoCodeSchema = createPromoCodeSchema.partial();
+export const updatePromoCodeSchema = partialUpdate(createPromoCodeSchema);
 
 export type CreatePromoCodeInput = z.infer<typeof createPromoCodeSchema>;
 export type UpdatePromoCodeInput = z.infer<typeof updatePromoCodeSchema>;

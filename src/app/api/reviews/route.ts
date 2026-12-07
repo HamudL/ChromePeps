@@ -22,7 +22,7 @@ import { CACHE_KEYS } from "@/lib/constants";
  * sichtbar, kein Auth-Gate nötig.
  */
 const listReviewsSchema = z.object({
-  productId: z.string().cuid(),
+  productId: z.cuid(),
   offset: z.number().int().min(0).max(10_000).default(0),
   limit: z.number().int().min(1).max(50).default(20),
 });
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
   });
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 },
     );
   }
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
   const parsed = createReviewSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: parsed.error.errors[0].message },
+      { success: false, error: parsed.error.issues[0].message },
       { status: 400 }
     );
   }
