@@ -28,11 +28,12 @@ export function CartCrossSell() {
     .sort()
     .join(",");
 
+  // Leerer Cart → Vorschläge verwerfen (State-Anpassung beim Rendern
+  // statt setState im Effect).
+  if (!idsKey && suggestions.length > 0) setSuggestions([]);
+
   useEffect(() => {
-    if (!idsKey) {
-      setSuggestions([]);
-      return;
-    }
+    if (!idsKey) return;
     let cancelled = false;
     fetch(`/api/products/suggestions?ids=${encodeURIComponent(idsKey)}`)
       .then((r) => r.json())

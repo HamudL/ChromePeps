@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 /**
  * Statusbewusster Stock-Restore für Cancel (Admin) und Voll-Refund

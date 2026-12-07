@@ -26,7 +26,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Generate Prisma Client
+# Generate Prisma Client (nach src/generated/prisma, siehe schema.prisma —
+# .dockerignore hält einen lokalen Stand aus dem Build-Kontext heraus)
 RUN npx prisma generate
 
 # Build-time env vars (NEXT_PUBLIC_* are inlined into the JS bundle by Next.js,
@@ -114,6 +115,12 @@ COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 # 5b. Prisma-CLI-Konfiguration (seit Prisma 7 Quelle der Datenbank-URL für
 #     migrate deploy / db push / db seed)
 COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
+
+# 5c. Generierter Prisma-Client (Generator "prisma-client", TypeScript-Quellen
+#     unter src/generated/prisma). server.js braucht ihn nicht — Next hat ihn
+#     beim Build mitkompiliert —, aber `prisma db seed` (ts-node prisma/seed.ts)
+#     importiert ihn direkt.
+COPY --from=builder --chown=nextjs:nodejs /app/src/generated ./src/generated
 
 # 6. Config files needed for prisma db seed (ts-node needs tsconfig, seed reads package.json)
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json

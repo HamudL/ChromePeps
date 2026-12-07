@@ -181,14 +181,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Ensure Prisma is resolved from node_modules at runtime (not bundled)
+  // Prisma-Runtime aus node_modules laden statt sie zu bündeln. Der generierte
+  // Client selbst liegt seit dem Generator "prisma-client" als TypeScript in
+  // src/generated/prisma und wird normal mitkompiliert; er importiert die
+  // Runtime aus `@prisma/client/runtime/*` (inkl. Query-Compiler-WASM).
   // (Prisma 7: Driver-Adapter @prisma/adapter-pg + `pg`; `pg` steht bereits
   // in Nexts eingebauter Externals-Liste.)
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "prisma"],
-  // Include Prisma engine binaries in standalone output trace
+  // Prisma-Runtime (inkl. WASM-Dateien) sicher im Standalone-Output
   outputFileTracingIncludes: {
     "/**": [
-      "./node_modules/.prisma/**/*",
       "./node_modules/@prisma/client/**/*",
       "./node_modules/@prisma/engines/**/*",
     ],

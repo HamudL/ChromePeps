@@ -8,17 +8,6 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  {
-    // Neu mit eslint-plugin-react-hooks 7 (über eslint-config-next 16):
-    // Regeln für den React Compiler. Sie treffen vor allem bestehende
-    // Hydration-Muster (setMounted(true), localStorage nach dem Mount
-    // lesen). Bis die Stellen einzeln umgebaut sind, als Warnung sichtbar
-    // statt den Lint-Lauf zu brechen.
-    rules: {
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/refs": "warn",
-    },
-  },
   globalIgnores([
     ".next/**",
     "out/**",
@@ -30,6 +19,8 @@ const eslintConfig = defineConfig([
     // Statische Prototyp-Seite (public/start.html + js/) — kein App-Code,
     // wurde auch von `next lint` nie geprüft.
     "public/**",
+    // Generierter Prisma-Client (prisma generate) — kein handgeschriebener Code.
+    "src/generated/**",
   ]),
 ]);
 

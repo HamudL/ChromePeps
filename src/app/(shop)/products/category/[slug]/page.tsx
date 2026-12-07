@@ -18,7 +18,7 @@ import { getShopCategories } from "@/lib/shop/categories";
 import { getCategoryStats } from "@/lib/shop/stats";
 import { formatPrice } from "@/lib/utils";
 import type { ProductCardData } from "@/types";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 
 /**

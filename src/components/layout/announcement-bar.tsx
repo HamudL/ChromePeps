@@ -9,11 +9,9 @@ export function AnnouncementBar() {
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
-    // Don't re-fetch if user already dismissed this session
-    if (sessionStorage.getItem("announcement-dismissed")) {
-      setVisible(false);
-      return;
-    }
+    // Don't re-fetch if user already dismissed this session. `text`
+    // bleibt dann `null`, die Leiste wird also gar nicht gerendert.
+    if (sessionStorage.getItem("announcement-dismissed")) return;
 
     fetch("/api/announcement")
       .then((r) => r.json())

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import Link from "next/link";
 import { Cookie, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,8 @@ export function CookieBanner() {
   const decision = useCookieConsent((s) => s.decision);
   const accept = useCookieConsent((s) => s.accept);
   const reject = useCookieConsent((s) => s.reject);
-  const [mounted, setMounted] = useState(false);
-
   // Avoid hydration mismatch — the persisted Zustand store is client-only.
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   if (!mounted || decision !== null) return null;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import Link from "next/link";
 import Image from "next/image";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, ShoppingCart, Check } from "lucide-react";
@@ -17,15 +17,11 @@ import { CartCrossSell } from "@/components/shop/cart-cross-sell";
 import { CartPromoInput } from "@/components/shop/cart-promo-input";
 
 export default function CartPage() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const items = useCartStore((s) => s.items);
   const removeItem = useCartStore((s) => s.removeItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const clearCart = useCartStore((s) => s.clearCart);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return (
